@@ -3,3 +3,6 @@
 
 ## Atualização — importação parcial
 O HTML e LEIA-ME da V0.4 foram importados em prototype/v04 e seus hashes Git conferidos com o ZIP original. Criado index.html na raiz para encaminhar ao protótipo no Pages. A imagem references/base.png ainda não foi transferida; deploy não verificado. Issue #1 ainda aguarda referência e autorização de execução. Nenhuma mudança no código original do editor nem teste físico nesta etapa.
+
+## Atualização — First Life
+Godot 4.x e roadmap técnico First Life aprovados. Issue #1 passa a M0 Fundação Godot, autorizada para execução quando Codex for acionado. V0.4 intacta; referência PNG ainda pendente, sem bloquear M0; Pages não validado. Nenhum código Godot ou teste novo produzido nesta atualização documental. M1–M10 aguardam aceite e autorização. Consultar ROADMAP.md, TASKS.md e Issue #1 como estado atual.
