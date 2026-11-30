@@ -1,0 +1,49 @@
+# MiniMundos Test Launcher para Windows
+
+Abra [Abrir Launcher.cmd](Abrir%20Launcher.cmd) com dois cliques. Mantenha os arquivos deste diretório juntos. O arquivo compila e abre a interface WinForms com o .NET Framework 4.8 do Windows. O launcher requer Git no PATH e um Godot 4.x existente. O piloto foi testado com o Godot 4.7.2. A compilação é local e temporária.
+
+1. Se o Godot estiver com um nome fora do PATH, clique em **Selecionar Godot** e escolha o executável. O caminho fica salvo neste computador.
+2. Use **Jogar aprovada** para abrir a M0. Para testar a M1 do PR #11, selecione **Candidata** e clique em **Atualizar e jogar**. A interface mostra os SHAs do catálogo e o SHA em execução.
+3. A primeira abertura de cada SHA baixa o projeto e prepara os recursos. As próximas sessões reutilizam a cópia e os recursos. Uma troca de executável para outra versão do Godot pode exigir nova preparação.
+4. Após duas versões diferentes concluírem sessões sem erros, **Voltar à última versão** abre o SHA anterior a partir do cache, com os saves próprios daquele SHA.
+5. **Abrir logs** mostra a pasta com `launcher.log`. Ela contém etapas, SHAs, códigos de saída e diagnóstico filtrado por stdout/stderr. O launcher registra a versão do motor, severidades, contagens e origens `res://` reconhecidas para evitar guardar caminhos pessoais, conteúdo dos saves ou credenciais.
+
+## Versões e catálogo
+
+O manifesto embarcado inclui M0 aprovada (`8c7372e948f4945fef9c3c011e421dbcd6cf9fec`) e M1 candidata (`a6743ac61a07918456faa19de7632a2da4fa97c0`). A autorização da candidata cobre teste desktop do proprietário. [Revisão do Head Coach](https://github.com/adilsonsenabio-lang/Minimundos/pull/11#issuecomment-7279531445)
+
+**Atualizar catálogo** consulta o `manifest.json` da branch `main` deste repositório por HTTPS. Enquanto o arquivo estiver somente na branch de revisão, a consulta pode retornar indisponível e o catálogo embarcado continua em uso. Para autorizar uma nova versão, registre o SHA e a decisão no GitHub e revise a alteração do manifesto em PR com incremento de `revision`. Use `candidate: null` para omitir a candidata.
+
+O launcher admite o repositório fixo de MiniMundos, `refs/heads/main` para a versão aprovada e uma referência explícita `refs/pull/N/head` para a candidata. O SHA aprovado deve estar no histórico de `main`. Na instalação da candidata, a ponta do PR precisa coincidir com o SHA autorizado. O catálogo remoto só avança a revisão após validação. Em caso de falha de rede ou divergência, as versões já instaladas continuam disponíveis pelo cache, conforme o catálogo ou o histórico de rollback.
+
+## Onde ficam os dados
+
+Tudo que pertence ao launcher fica em `%LOCALAPPDATA%\MiniMundos\TestLauncher`. As cópias Git ficam em `versions/<jogo>/<sha>`, os saves em `saves/<jogo>/<sha>` e os caches de processo em `cache/<jogo>/<sha>`. As variáveis de dados são configuradas apenas para os processos Godot do launcher. O rollback reabre a pasta de saves do SHA anterior. O launcher verifica alterações nos checkouts e interrompe a execução se encontrar arquivos alterados ou extras fora do cache de importação. Use o clone de desenvolvimento para editar.
+
+O Git usa HTTPS com validação de certificados e a autenticação já configurada. O launcher mantém um bloqueio por pasta de teste e aguarda o jogo fechar antes de aceitar outra operação. O progresso indica a etapa em andamento.
+
+## Perfis
+
+| Jogo | Estado |
+|---|---|
+| MiniMundos | Habilitado com adaptador Godot e projeto em `game/` |
+| meu-pequeno-pet | Aguardando validação e autorização |
+| slimepet-liz | Aguardando validação e autorização |
+| Princesas | Aguardando validação e autorização |
+| pequenas-princesas-play | Aguardando validação e autorização |
+
+`GameProfile` define origem, pasta e adaptador. O armazenamento e a validação de checkout são compartilhados. Um futuro adaptador HTML local pode implementar `IGameAdapter` com abertura, ciclo de sessão e isolamento adequados ao navegador. Habilitar outro jogo requer origem e catálogo revisados, confirmação da tecnologia e validação dos saves.
+
+## Verificação em Windows
+
+No PowerShell, dentro deste diretório:
+
+```powershell
+& '.\Testar Launcher.cmd'
+& '.\Abrir Launcher.cmd' --smoke-ui
+$log = Join-Path $env:TEMP ('minimundos-smoke-' + [guid]::NewGuid() + '.log')
+& '.\Abrir Launcher.cmd' --smoke-window 'C:\Pasta com espaços\Godot.exe' "$log"
+Get-Content -LiteralPath $log -Encoding UTF8
+```
+
+`--smoke-window` baixa os SHAs do catálogo embarcado para uma área temporária, abre cada versão por 180 quadros e verifica o rollback. Use `--smoke-godot` com os mesmos argumentos para executar por 10 quadros em modo headless. Cada teste deve terminar com código 0. Os modos de teste usam pastas com espaços e descartam seus dados temporários ao término. O log indicado no comando fica disponível para auditoria.
