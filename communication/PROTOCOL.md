@@ -1,3 +1,21 @@
+# Protocolo V5 — Produção autônoma MiniMundos
+
+## Hierarquia aprovada pelo proprietário
+Proprietário/idealizador → Head Coach → GitHub (fila oficial) → quatro departamentos: Diretor Criativo, Executor ChatGPT, Work e Codex. Cinco funções na equipe; o proprietário está acima da equipe. Head Coach é o único ponto de contato e autoridade de delegação, prioridade, revisão e liberação operacional. Os departamentos propõem, não se autoautorizam nem comandam uns aos outros.
+- CRIATIVO: game design, arte, experiência e mecânicas; entrega especificações, não aprova direção artística definitiva.
+- CHATGPT-EXEC: arquitetura, algoritmos, IA, especificações técnicas e critérios de testes; não duplica auditoria Work nem implementação Codex.
+- WORK: pesquisa, auditoria, produção, validação e mudanças autorizadas.
+- CODEX: implementação, integração, testes e otimização.
+- HEAD COACH: recebe objetivos, distribui Issues, revisa evidências, resolve dependências e libera tarefas dentro do mandato. Somente ele autoriza novas tarefas; proprietário mantém decisões estratégicas, merge de código e arte definitiva, publicação, despesas, segurança e aceites humanos. O proprietário autorizou expressamente o Head Coach a revisar, corrigir e mesclar PRs exclusivamente administrativos e operacionais, após conferir todos os arquivos, diff, conflitos e SHA; sem alteração de código, assets, segurança, permissões ou publicação. Esta exceção prevalece sobre proibições históricas de merge, não se estende aos executores e não habilita auto-merge.
+
+## Fila e qualidade
+Manter tags existentes [CHATGPT→WORK] e [CHATGPT→CODEX]; novas [CHATGPT→CRIATIVO] e [CHATGPT→CHATGPT-EXEC]. Cada Issue tem responsável lógico único, estado, prioridade, dependências, escopo, exclusões, aceite e evidências. Conferir Issue individual, comentários, PRs e branches antes de iniciar; assignee nativo vazio não impede atribuição lógica. Registrar início confirmado; uma tarefa por ciclo, sem concorrência de arquivos, sem duplicação. Se bloqueada, procurar outra autorizada independente; se nenhuma, encerrar sem alterações ou avisos repetidos. Máximo duas tentativas de correção por tarefa; supervisor no máximo uma Issue de correção por ciclo. Não inventar testes nem garantir zero erros. Relatórios com SHA, comandos, resultados e limitações. Branch própria e PR para arquivos; sem merge automático.
+## Automação e economia
+Quatro agendamentos horários existentes: Work :00, Codex :32, supervisor :44, planejamento :44. Planejamento compartilha uma execução entre CRIATIVO e CHATGPT-EXEC, escolhendo somente uma tarefa autorizada por ciclo, sem exercer autoridade do Head Coach. Não criar quinto agendamento sem necessidade comprovada. Supervisor é único delegador automatizado; pode abrir uma tarefa de preparação independente OU correção por ciclo. Notificar apenas novidade material, bloqueio que exige intervenção ou aceite humano. Não presumir comunicação direta entre chats nem execução a partir de criação de Issue. Preservar ambientes e horários. Outros repos apenas monitoramento.
+## MiniLife e marcos
+#6 Work auditoria autorizada; #7 Codex bloqueada até revisão #6 e liberação explícita. Extração estática e estudo do Pestinha autorizados conforme comentários; sem execução de APK, cópia GPL incompatível, dados infantis externos ou custos. M0 PR #3 aguarda aceite humano; não implementar M1 antes de aceite e autorização. Preparações independentes explicitamente autorizadas podem prosseguir. Caminho canônico communication/PROJECT_STATE.md. Preservar V0.4, saves e regras locais. Nenhum merge, publicação, alteração de permissões, transferência privada ou contratação automática.
+
+## Histórico V3 (preservado; V5 prevalece nas regras de colaboração)
 # Protocolo V3 — Head Coach: ChatGPT + Work + Codex
 
 ## Mandato do proprietário
