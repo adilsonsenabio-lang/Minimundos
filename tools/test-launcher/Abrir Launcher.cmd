@@ -9,7 +9,7 @@ if not exist "%compiler%" (
 )
 set "build=%TEMP%\MiniMundosLauncher-%RANDOM%-%RANDOM%"
 mkdir "%build%" || exit /b 1
-"%compiler%" /nologo /codepage:65001 /target:winexe /out:"%build%\Launcher.exe" /reference:System.Web.Extensions.dll /resource:"%~dp0manifest.json",LauncherManifest "%~dp0Core.cs" "%~dp0Launcher.cs"
+"%compiler%" /nologo /codepage:65001 /target:winexe /out:"%build%\Launcher.exe" /reference:System.Web.Extensions.dll /resource:"%~dp0manifest.json",LauncherManifest "%~dp0Core.cs" "%~dp0Reports.cs" "%~dp0Launcher.cs"
 if errorlevel 1 goto failed
 copy /y "%~dp0Launcher.config" "%build%\Launcher.exe.config" >nul || goto failed
 start "" /wait "%build%\Launcher.exe" %*

@@ -47,3 +47,17 @@ Get-Content -LiteralPath $log -Encoding UTF8
 ```
 
 `--smoke-window` baixa os SHAs do catálogo embarcado para uma área temporária, abre cada versão por 180 quadros e verifica o rollback. Use `--smoke-godot` com os mesmos argumentos para executar por 10 quadros em modo headless. Cada teste deve terminar com código 0. Os modos de teste usam pastas com espaços e descartam seus dados temporários ao término. O log indicado no comando fica disponível para auditoria.
+
+## Relatório de sessão — Launcher V2
+
+Ao fechar o Godot depois de iniciar uma sessão pelo launcher, confira o resumo técnico e escolha **Funcionou**, **Encontrei problema** ou **Teste parcial**. A saída técnica inclui SHA, versão do Godot, duração, código de saída, diagnósticos reconhecidos do motor e uso ou renovação do cache de importação. Se a captura estiver incompleta, as contagens ficam indisponíveis. O resumo não conclui se o jogo funcionou para o proprietário.
+
+Confira a prévia e omita informações pessoais, caminhos, dados da empresa, credenciais e logs. A observação é opcional e tem limite de 240 caracteres, com validação de formato. O launcher não inclui dados da máquina, saves ou saída bruta no relatório. A revisão de conteúdo pelo proprietário continua necessária antes de compartilhar texto livre.
+
+- **Enviar relatório ao GitHub** pede confirmação explícita e usa a GitHub CLI já autenticada e com permissão. A rotina verifica o ID da sessão nos comentários antes de enviar e mostra a URL retornada somente após confirmação. Se houver falha, tente novamente na mesma janela para conservar o ID. A prévia fica fixa depois da confirmação, para que a tentativa use o mesmo conteúdo.
+- **Copiar e abrir Issue** é a alternativa manual quando o envio por CLI está indisponível. Confirme o destino, cole o texto e publique no navegador. Confira se o ID de teste já apareceu antes de repetir. Se o navegador ou a rede estiver indisponível, recupere o texto na pasta `reports` local, acessível pela pasta superior a **Abrir logs**.
+- **Salvar localmente** guarda o relatório sem fazer conexão. O catálogo de destinos desta versão permite somente o SHA M1 `a6743ac61a07918456faa19de7632a2da4fa97c0` na Issue #10 do MiniMundos, com referência ao PR #11. M0 e SHAs sem destino ficam disponíveis para gravação local, sem reabrir a Issue #1.
+
+O marcador `[OWNER_TEST]` permite identificar a evidência no GitHub. O Head Coach consulta os relatórios no ciclo de supervisão. A avaliação não muda o estado da Issue nem autoriza merge.
+
+**Testes:** no Windows, execute `Testar Launcher.cmd` para rodar os testes do relatório com CLI simulada e as verificações originais. No Linux com Mono 6.8 foram compilados o executável WinForms e os testes em modo C# 5. `mono Tests.exe --reports` passou as verificações de formato, dados omitidos, destino, SHA, consentimento, falhas, fallback, recibo e deduplicação. A UI em Windows, o clipboard, o navegador e o envio real via CLI não foram executados nesta rodada.
