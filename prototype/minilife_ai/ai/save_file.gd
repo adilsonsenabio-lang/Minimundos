@@ -92,8 +92,12 @@ func write_local(document: Dictionary) -> Error:
 		return ERR_FILE_CANT_WRITE
 	if main.state != "missing":
 		var destination := path + (".bak" if main.state == "valid" else ".rejected")
-		if main.state == "invalid" and FileAccess.file_exists(destination):
-			return ERR_ALREADY_EXISTS
+		if main.state == "invalid":
+			var rejected := destination
+			var index := 1
+			while FileAccess.file_exists(destination) or DirAccess.dir_exists_absolute(destination):
+				destination = "%s.%d" % [rejected, index]
+				index += 1
 		var rotated := DirAccess.rename_absolute(path, destination)
 		if rotated != OK:
 			return rotated

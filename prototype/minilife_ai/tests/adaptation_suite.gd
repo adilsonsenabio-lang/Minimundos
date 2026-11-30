@@ -119,6 +119,26 @@ func files() -> bool:
 	raw_write(path, broken)
 	expect(storage.load_local().source == "recuperado .bak", "fallback para backup")
 	expect(storage.write_local(document) == OK and FileAccess.get_file_as_string(path + ".rejected") == broken, "original corrompido preservado")
+	var broken_again := "{segunda corrupção"
+	expect(raw_write(path, broken_again), "segunda corrupção do principal")
+	var recovered_model := Model.new()
+	var recovered_session := Session.new(path, recovered_model)
+	expect(recovered_session.status == "recuperado .bak", "segunda recuperação pelo backup")
+	recovered_model.state_changed.connect(recovered_session.queue_state.bind(recovered_model))
+	expect(recovered_model.invite("bola"), "escolha que dispara a segunda recuperação")
+	recovered_session.finish()
+	expect(recovered_session.writable and storage.inspect_file(path).state == "valid", "principal restaurado na segunda recuperação")
+	expect(FileAccess.get_file_as_string(path + ".rejected") == broken and
+		FileAccess.get_file_as_string(path + ".rejected.1") == broken_again, "duas cópias corrompidas preservadas")
+	expect(recovered_model.invite("flores") and recovered_model.preferences.weights.explorar == 0.625,
+		"nova preferência após a segunda recuperação")
+	recovered_session.finish()
+	var restarted_model := Model.new()
+	var restarted_session := Session.new(path, restarted_model)
+	expect(restarted_session.status == "principal" and restarted_model.preferences.weights.explorar == 0.625,
+		"nova preferência carregada do principal após reabrir")
+	expect(restarted_session.document.get("other", {}).get("fixture") == 19,
+		"campo externo preservado após duas recuperações")
 	# Janela de interrupção após rotação do principal e antes da promoção.
 	raw_write(path + ".pending", JSON.stringify(document, "", true, true))
 	DirAccess.remove_absolute(path)
