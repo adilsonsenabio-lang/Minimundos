@@ -1,0 +1,2 @@
+# Desempenho
+Mobile primeiro. V0.4 reportada com 6.112 triângulos no cenário inicial; verificar na auditoria. Sem microtriângulos artificiais. Medir FPS, frame time, memória e responsividade em aparelho real; não confundir emulação com teste físico. Metas iniciais propostas: 30 FPS estáveis em aparelhos modestos e 60 FPS quando possível, ajustar após baseline. Priorizar geometria útil, materiais e chamadas de desenho; evitar shaders pesados sem ganho visual demonstrado. WebGL ainda não validado no aparelho.
