@@ -1,0 +1,2 @@
+# Conceito
+MiniMundos 3D circulares com base fixa, espaço central útil e objetos decorativos manipuláveis como plantas, arbustos, árvores, flores, cercas, pedras e poças. Montanhas, cachoeiras, lago principal e terreno não são editáveis. Jogabilidade infantil acolhedora; personagens e interações futuras. Editor de desenvolvimento com liberdade maior que a interface infantil. Presets temáticos futuros.
