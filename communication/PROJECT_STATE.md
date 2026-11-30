@@ -9,3 +9,6 @@ Godot 4.x e roadmap técnico First Life aprovados. Issue #1 passa a M0 Fundaçã
 
 ## Colaboração v2
 Protocolo ampliado para ChatGPT, Work e Codex. Nenhuma tarefa de jogo foi executada por esta configuração. Autorizações já existentes permanecem válidas; novas tarefas Work exigem Issue própria autorizada. Sem gatilho automático configurado.
+
+## Colaboração V3 — Head Coach
+Mandato operacional registrado: ChatGPT coordena e delega tarefas; Work e Codex podem modificar código e demais arquivos dentro do escopo autorizado, com testes e PR. Autorizações estratégicas e aprovação de merge/publicação permanecem com o proprietário. Nenhuma tarefa funcional foi iniciada por esta atualização documental. Gatilho automático ainda não configurado; consultar Issues e protocolo V3 para o próximo trabalho.
