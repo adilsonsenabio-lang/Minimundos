@@ -1,0 +1,9 @@
+MiniMundos Studio V0.4 — Chibi TriPoly 3D estilizado
+Extraia o ZIP e abra index.html em um navegador. Funciona offline; alguns navegadores móveis bloqueiam HTML local.
+
+CELULAR: arraste o gramado para girar a câmera; use dois dedos para ampliar/reduzir e deslocar. Toque em uma decoração para selecionar e abrir a barra de edição. Arraste o objeto para mover. O botão + superior abre o catálogo. Escolha um item e toque em uma área livre. A casa restaura a câmera. Use Salvar JSON para enviar seu projeto.
+COMPUTADOR: clique e arraste; roda do mouse para zoom; Shift+arrastar ou botão direito para deslocar a câmera. Escape cancela a seleção; Delete remove a decoração; Ctrl+Z desfaz, Ctrl+Shift+Z refaz.
+
+Terreno, lago, cachoeira e rochas principais continuam protegidos. As decorações permanecem editáveis por objeto. Compatibilidade com JSON V0.3: configurações antigas de microtriângulos são ignoradas. A V0.4 não usa microtriângulos procedurais. Mantém 6.112 triângulos no cenário inicial. WebGL inclui iluminação suave aproximada (não SSS físico) e brilho simples na água. O modo Canvas 2D é alternativa sem esses efeitos.
+
+Testado em navegador desktop com toque emulado e Canvas 2D. WebGL e dispositivo físico não validados. Esta é uma ferramenta de prototipagem, não uma versão final do jogo nem aplicativo nativo Android/Steam.
