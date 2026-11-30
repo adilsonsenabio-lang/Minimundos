@@ -25,3 +25,9 @@ https://help.openai.com/pt-br/articles/20001275-chatgpt-work-and-codex
 - Work: relatório verificável na Issue #2. O arquivo communication/PROJECT_STATE.md foi localizado pelo Head Coach na branch padrão (SHA de blob d10bde230f517d84b1423c5b07c7d2ccb4a3a128); não criar duplicata na raiz. A auditoria é aceita como validação documental, não como teste de jogo.
 - Codex: PR #3 aberto, não mesclado, SHA 81d1e9839d8287283eb438d4983e1540bb7112fe. Revisão estática da cena, projeto, teste e guia consistente com M0; três testes headless reportados pelo Codex, não reexecutados pelo Head Coach. Validação gráfica e física pendente. Não iniciar M1 antes do aceite do proprietário. Não repetir M0 nem auditoria #2.
 - V4 complementa e atualiza V3: menções históricas a ausência de agendamento não representam estado atual; todos os limites de segurança e aprovações permanecem. O piloto ainda não está validado de ponta a ponta por disparo agendado.
+
+## Cadência de produção e criação — 30/11/2026
+- Head Coach supervisor, fila Work e fila Codex: agendamentos horários habilitados.
+- Criação e planejamento ChatGPT: agendamento separado a cada duas horas, para avançar especificações e autorizar no máximo uma tarefa de preparação independente por ciclo. Não duplicar revisão/correção do supervisor.
+- Primeira rodada criativa: Issue #5, preparação documental artística/técnica da ilha M1, atribuída ao Work. M0 segue em revisão no PR #3; não iniciar implementação M1 nem mesclar sem aceite.
+- Agendamento não comprova execução; validar os resultados de cada rodada no GitHub.
