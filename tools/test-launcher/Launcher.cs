@@ -204,8 +204,18 @@ namespace MiniMundos.Launcher
             GameProfile game = SelectedGame;
             await Work(async report =>
             {
-                var sha = await Task.Run(() => store.Play(game, version, goBack, report));
-                return "Sessão concluída · " + sha;
+                TestSession session = null;
+                try
+                {
+                    var sha = await Task.Run(() => store.Play(game, version, goBack, report,
+                        completed: result => session = result));
+                    return "Sessão concluída · " + sha;
+                }
+                finally
+                {
+                    if (session != null)
+                        using (var dialog = new OwnerReportWindow(store, session)) dialog.ShowDialog(this);
+                }
             });
         }
 
@@ -292,4 +302,138 @@ namespace MiniMundos.Launcher
             return button;
         }
     }
+    sealed class OwnerReportWindow : Form
+    {
+        readonly Store store;
+        readonly TestSession session;
+        readonly ComboBox outcome = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 520 };
+        readonly TextBox note = new TextBox { Width = 520, MaxLength = 240 };
+        readonly TextBox preview = new TextBox { Width = 520, Height = 245, Multiline = true, ReadOnly = true,
+            ScrollBars = ScrollBars.Vertical };
+        readonly Label destination = new Label { AutoSize = true };
+        readonly Label status = new Label { AutoSize = true, MaximumSize = new Size(520, 0) };
+        readonly Button send, copy, save;
+        OwnerReport report;
+        bool sending, previewLocked;
+
+        public OwnerReportWindow(Store store, TestSession session)
+        {
+            this.store = store;
+            this.session = session;
+            Text = "Avaliação do proprietário";
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(565, 535);
+            AutoScroll = true;
+            var form = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
+                WrapContents = false, AutoScroll = true, Padding = new Padding(12) };
+            Controls.Add(form);
+            outcome.Items.AddRange(OwnerReport.Outcomes);
+            outcome.AccessibleName = "Avaliação do proprietário";
+            note.AccessibleName = "Observação opcional";
+            form.Controls.Add(new Label { Text = "Sua avaliação", AutoSize = true });
+            form.Controls.Add(outcome);
+            form.Controls.Add(new Label { Text = "Observação opcional. Evite dados pessoais, caminhos e credenciais.", AutoSize = true });
+            form.Controls.Add(note);
+            form.Controls.Add(new Label { Text = "Prévia do conteúdo", AutoSize = true });
+            form.Controls.Add(preview);
+            form.Controls.Add(destination);
+            var actions = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            form.Controls.Add(actions);
+            send = AddButton(actions, "Enviar relatório ao GitHub", async () => await Send());
+            copy = AddButton(actions, "Copiar e abrir Issue", CopyAndOpen);
+            save = AddButton(actions, "Salvar localmente", () => Guard(() =>
+            {
+                ReportDelivery.Save(store, report);
+                status.Text = "Relatório salvo na pasta reports do launcher.";
+            }));
+            form.Controls.Add(status);
+            outcome.SelectedIndexChanged += (sender, eventArgs) => UpdatePreview();
+            note.TextChanged += (sender, eventArgs) => UpdatePreview();
+            FormClosing += (sender, eventArgs) => { if (sending) eventArgs.Cancel = true; };
+            UpdatePreview();
+        }
+
+        static Button AddButton(Control parent, string text, Action action)
+        {
+            var button = new Button { Text = text, AutoSize = true };
+            button.Click += (sender, eventArgs) => action();
+            parent.Controls.Add(button);
+            return button;
+        }
+
+        void UpdatePreview()
+        {
+            report = null;
+            status.Text = "";
+            if (outcome.SelectedIndex >= 0)
+                Guard(() => report = new OwnerReport(session, outcome.SelectedIndex, note.Text));
+            preview.Text = (report == null ? session.Summary() : report.Text).Replace("\n", Environment.NewLine);
+            destination.Text = report == null ? "Selecione sua avaliação para preparar o relatório."
+                : report.Destination ?? "Versão sem destino autorizado. Relatório somente local.";
+            UpdateButtons();
+        }
+
+        void UpdateButtons()
+        {
+            outcome.Enabled = note.Enabled = !sending && !previewLocked;
+            send.Enabled = copy.Enabled = !sending && report != null && report.Destination != null;
+            save.Enabled = !sending && report != null;
+        }
+
+        bool Confirm()
+        {
+            return MessageBox.Show(this, "Confirma o destino e o conteúdo exibidos na prévia?\n\n" +
+                report.Destination, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        }
+
+        void CopyAndOpen()
+        {
+            if (!Confirm()) return;
+            previewLocked = true;
+            UpdateButtons();
+            Guard(() =>
+            {
+                ReportDelivery.Save(store, report);
+                Clipboard.SetText(report.Text);
+                Process.Start(new ProcessStartInfo(report.Destination) { UseShellExecute = true });
+                status.Text = "Texto copiado. Cole e publique na Issue. Confira o ID antes de repetir.";
+            });
+        }
+
+        async Task Send()
+        {
+            if (!Confirm()) return;
+            sending = true;
+            previewLocked = true;
+            UpdateButtons();
+            status.Text = "Verificando autenticação e ID no GitHub…";
+            try
+            {
+                OwnerReport selected = report;
+                string receipt = await Task.Run(() => ReportDelivery.ForGitHub(store).Send(
+                    selected, selected.Destination, true));
+                status.Text = "Comentário confirmado: " + receipt;
+            }
+            catch (LauncherError error) { status.Text = error.Message; }
+            catch (IOException) { status.Text = "Falha ao salvar o relatório local. Envio não confirmado."; }
+            catch (UnauthorizedAccessException) { status.Text = "Pasta local indisponível. Envio não confirmado."; }
+            finally
+            {
+                sending = false;
+                UpdateButtons();
+            }
+        }
+
+        void Guard(Action action)
+        {
+            try { action(); }
+            catch (LauncherError error) { status.Text = error.Message; }
+            catch (IOException) { status.Text = "Não foi possível salvar o relatório local."; }
+            catch (UnauthorizedAccessException) { status.Text = "Pasta de relatórios indisponível."; }
+            catch (System.ComponentModel.Win32Exception) { status.Text = "Navegador indisponível. Relatório preservado localmente."; }
+            catch (System.Runtime.InteropServices.ExternalException) { status.Text = "Clipboard indisponível. Relatório preservado localmente."; }
+        }
+    }
+
 }

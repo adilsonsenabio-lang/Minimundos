@@ -132,11 +132,11 @@ namespace MiniMundos.Launcher
         }
 
         public static Result Run(string exe, string folder, IEnumerable<string> args, int timeout,
-            IDictionary<string, string> environment, Action<Process> started = null)
+            IDictionary<string, string> environment, Action<Process> started = null, string input = null)
         {
             var info = new ProcessStartInfo(exe, Arguments(args)) {
                 WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true,
+                RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = input != null,
                 StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
             };
             if (environment != null)
@@ -149,6 +149,11 @@ namespace MiniMundos.Launcher
             {
                 var output = Capture(process.StandardOutput);
                 var error = Capture(process.StandardError);
+                if (input != null)
+                {
+                    process.StandardInput.Write(input);
+                    process.StandardInput.Close();
+                }
                 if (started != null)
                 {
                     try { started(process); }
@@ -185,7 +190,7 @@ namespace MiniMundos.Launcher
 
     sealed class Output
     {
-        public int Lines, Errors;
+        public int Lines, Errors, Warnings;
         public bool Incomplete;
         public readonly StringBuilder Text = new StringBuilder();
         public readonly HashSet<string> Sources = new HashSet<string>();
@@ -198,7 +203,8 @@ namespace MiniMundos.Launcher
             var severity = Regex.Match(line, @"^\s*(SCRIPT ERROR|ERROR|WARNING):", RegexOptions.IgnoreCase);
             if (severity.Success)
             {
-                if (!severity.Groups[1].Value.Equals("WARNING", StringComparison.OrdinalIgnoreCase)) Errors++;
+                if (severity.Groups[1].Value.Equals("WARNING", StringComparison.OrdinalIgnoreCase)) Warnings++;
+                else Errors++;
                 DiagnosticLines.Add(severity.Groups[1].Value.ToUpperInvariant() + ": mensagem omitida");
             }
             var banner = Regex.Match(line, @"\AGodot Engine v[0-9A-Za-z.]+(?=\s|\z)");
@@ -220,14 +226,14 @@ namespace MiniMundos.Launcher
     interface IGameAdapter
     {
         string CacheFolder { get; }
-        void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode);
+        void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode, Action<TestSession> completed);
     }
 
     sealed class GodotAdapter : IGameAdapter
     {
         public string CacheFolder { get { return ".godot"; } }
 
-        public void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode)
+        public void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode, Action<TestSession> completed)
         {
             string godot = Native.Find(store.Read("godot.txt"), "godot4.exe", "godot.exe");
             if (godot == null) throw new LauncherError("Godot ausente. Use Selecionar Godot para indicar um executável existente.");
@@ -242,6 +248,7 @@ namespace MiniMundos.Launcher
             if (probe.Code != 0 || !Regex.IsMatch(engineVersion, @"\A4\.\d+(?:\.\d+)?\.[\w.]+\z"))
                 throw new LauncherError("Selecione um executável Godot 4.x.");
             string marker = Path.Combine(cache, "imported.txt");
+            bool imported = false;
             if (!Directory.Exists(Path.Combine(project, CacheFolder)) || store.Read(marker) != engineVersion)
             {
                 status("Preparando recursos do Godot para esta versão…");
@@ -249,13 +256,19 @@ namespace MiniMundos.Launcher
                     180, environment, store.MarkEngine);
                 store.VerifyEngine("Importação", version.Sha, import);
                 store.Write(marker, engineVersion);
+                imported = true;
             }
             var args = new List<string> { "--path", project };
             if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
             if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
             status("Em execução · " + version.Sha);
             store.Log("Início da sessão Godot | SHA " + version.Sha);
-            store.VerifyEngine("Sessão", version.Sha, Native.Run(godot, project, args, mode == RunMode.Normal ? 0 : 90, environment, store.MarkEngine));
+            var timer = Stopwatch.StartNew();
+            var result = Native.Run(godot, project, args, mode == RunMode.Normal ? 0 : 90, environment, store.MarkEngine);
+            timer.Stop();
+            if (completed != null)
+                completed(new TestSession(game.Id, version.Sha, engineVersion, (long)timer.Elapsed.TotalSeconds, imported, result));
+            store.VerifyEngine("Sessão", version.Sha, result);
         }
     }
 
@@ -400,7 +413,7 @@ namespace MiniMundos.Launcher
             return (Read(game.Id + "-history.txt") ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
         }
 
-        public string Play(GameProfile game, Version version, bool rollback, Action<string> status, RunMode mode = RunMode.Normal)
+        public string Play(GameProfile game, Version version, bool rollback, Action<string> status, RunMode mode = RunMode.Normal, Action<TestSession> completed = null)
         {
             EnsureEngineClosed();
             var history = History(game);
@@ -416,7 +429,7 @@ namespace MiniMundos.Launcher
             if (git == null) throw new LauncherError("Git ausente no PATH. Configure o Git existente e reabra o launcher.");
             status("Verificando a cópia de teste… Se necessário, baixando do GitHub.");
             string project = new Versions(this, git, game).Get(version, !rollback);
-            game.Adapter.Play(this, game, version, project, status, mode);
+            game.Adapter.Play(this, game, version, project, status, mode, completed);
             if (history.FirstOrDefault() != version.Sha)
                 Write(game.Id + "-history.txt", version.Sha + "\n" + history.FirstOrDefault());
             return version.Sha;

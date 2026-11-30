@@ -15,19 +15,98 @@ namespace MiniMundos.Launcher
         static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            if (args.Length > 0) return Child(args);
+            if (args.Length > 0 && args[0] != "--reports") return Child(args);
             string originalPath = Environment.GetEnvironmentVariable("PATH");
             try
             {
-                Run();
+                RunReports();
+                if (args.Length == 0) Run();
                 return 0;
             }
             catch (Exception error) { Console.Error.WriteLine(error); return 1; }
             finally
             {
                 Environment.SetEnvironmentVariable("PATH", originalPath);
-                Store.DeleteTemporaryTree(Root);
+                if (Path.DirectorySeparatorChar == '/') Directory.Delete(Root, true);
+                else Store.DeleteTemporaryTree(Root);
             }
+        }
+
+        static Result Response(int code, string value = "")
+        {
+            var output = new Output();
+            output.Append(value);
+            return new Result(code, output, new Output());
+        }
+
+        static void RunReports()
+        {
+            var store = new Store(Root);
+            const string sha = "a6743ac61a07918456faa19de7632a2da4fa97c0";
+            var diagnostics = new Output();
+            diagnostics.Append("ERROR: caminho local oculto");
+            diagnostics.Append("WARNING: dado oculto");
+            var session = new TestSession("minimundos", sha, "4.7.2.stable.fixture", 21, true,
+                new Result(2, diagnostics, new Output()));
+            var report = new OwnerReport(session, 1, "A câmera pausou.");
+            Assert(report.Text.Contains("[OWNER_TEST]") && report.Text.Contains("Encontrei problema") &&
+                report.Text.Contains("21 s") && report.Text.Contains("1 erro(s), 1 aviso(s)") &&
+                report.Text.Contains("câmera") && !report.Text.Contains("oculto"),
+                "resumo técnico e avaliação sem stdout bruto");
+            Refuses(() => new OwnerReport(session, 0, "C:\\Users\\secret"), "texto simples");
+            Refuses(() => new OwnerReport(session, 0, "nome@example.com"), "texto simples");
+            Refuses(() => new OwnerReport(session, 0, "https://example.com"), "texto simples");
+            Refuses(() => new OwnerReport(session, 0, new string('x', 30)), "texto simples");
+            Refuses(() => new TestSession("minimundos", "invalido", "4.7.2.stable.fixture", 0, false,
+                Response(0)), "Metadados inválidos");
+            var local = new OwnerReport(new TestSession("minimundos", new string('a', 40),
+                "4.7.2.stable.fixture", 0, false, Response(0)), 2, "");
+            Assert(local.Destination == null && File.ReadAllText(ReportDelivery.Save(store, local)) == local.Text,
+                "SHA fora do catálogo pode ser salvo offline");
+            var denied = new ReportDelivery(store, (args, input) => { throw new Exception("gh inesperado"); });
+            Refuses(() => denied.Send(report, report.Destination, false), "confirmação");
+            Refuses(() => denied.Send(report, "https://github.com/outro/repo/issues/10", true), "destino");
+            Refuses(() => denied.Send(local, report.Destination, true), "destino");
+            var unauthenticated = new ReportDelivery(store, (args, input) => Response(1));
+            Refuses(() => unauthenticated.Send(report, report.Destination, true), "Autenticação");
+            var offline = new ReportDelivery(store, (args, input) => Response(args[0] == "auth" ? 0 : 1));
+            Refuses(() => offline.Send(report, report.Destination, true), "duplicatas");
+            Assert(File.Exists(Path.Combine(Root, "reports", report.Id + ".txt")),
+                "fallback preserva conteúdo mesmo com falha de autenticação ou rede");
+
+            int posts = 0;
+            bool posted = false;
+            string receipt = report.Destination + "#issuecomment-42";
+            var retriable = new ReportDelivery(store, (args, input) =>
+            {
+                if (args.Contains("POST"))
+                {
+                    posts++;
+                    posted = true;
+                    Assert(new JavaScriptSerializer().Deserialize<ReportPayload>(input).body == report.Text,
+                        "payload JSON conserva texto e acentos");
+                    return Response(1);
+                }
+                if (args.Contains("--paginate"))
+                    return Response(0, posted ? receipt : "");
+                return Response(0);
+            });
+            Refuses(() => retriable.Send(report, report.Destination, true), "Envio não confirmado");
+            Assert(retriable.Send(report, report.Destination, true) == receipt && posts == 1,
+                "nova tentativa recupera o comentário sem duplicar POST");
+            Assert(denied.Send(report, report.Destination, true) == receipt, "recibo local evita rede");
+            var wrongReceipt = new ReportDelivery(store, (args, input) =>
+                Response(0, args.Contains("POST") ? "https://example.com/issuecomment-42" : ""));
+            var another = new OwnerReport(new TestSession("minimundos", sha, "4.7.2.stable.fixture", 0,
+                false, Response(0)), 0, "");
+            Refuses(() => wrongReceipt.Send(another, another.Destination, true), "URL de comentário válida");
+            var success = new ReportDelivery(store, (args, input) => Response(0, args.Contains("POST") ? receipt : ""));
+            Assert(success.Send(another, another.Destination, true) == receipt, "POST confirmado por URL permitida");
+        }
+
+        public sealed class ReportPayload
+        {
+            public string body { get; set; }
         }
 
         static int Child(string[] args)
@@ -123,7 +202,7 @@ namespace MiniMundos.Launcher
             string path = Environment.GetEnvironmentVariable("PATH");
             Environment.SetEnvironmentVariable("PATH", "");
             Refuses(() => store.Play(game, catalog.Approved, false, _ => { }), "Git ausente");
-            Refuses(() => game.Adapter.Play(store, game, catalog.Approved, Root, _ => { }, RunMode.HeadlessSmoke), "Godot ausente");
+            Refuses(() => game.Adapter.Play(store, game, catalog.Approved, Root, _ => { }, RunMode.HeadlessSmoke, null), "Godot ausente");
             Environment.SetEnvironmentVariable("PATH", path);
             store.Write("godot.txt", Self);
 

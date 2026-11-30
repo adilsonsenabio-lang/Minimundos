@@ -5,7 +5,7 @@ if not exist "%compiler%" set "compiler=%SystemRoot%\Microsoft.NET\Framework\v4.
 if not exist "%compiler%" exit /b 1
 set "build=%TEMP%\MiniMundos Launcher Teste-%RANDOM%-%RANDOM%"
 mkdir "%build%" || exit /b 1
-"%compiler%" /nologo /codepage:65001 /target:exe /out:"%build%\Tests.exe" /reference:System.Web.Extensions.dll /resource:"%~dp0manifest.json",LauncherManifest "%~dp0Core.cs" "%~dp0Tests.cs"
+"%compiler%" /nologo /codepage:65001 /target:exe /out:"%build%\Tests.exe" /reference:System.Web.Extensions.dll /resource:"%~dp0manifest.json",LauncherManifest "%~dp0Core.cs" "%~dp0Reports.cs" "%~dp0Tests.cs"
 if errorlevel 1 goto failed
 copy /y "%~dp0Launcher.config" "%build%\Tests.exe.config" >nul || goto failed
 "%build%\Tests.exe"
