@@ -1,0 +1,2 @@
+# Chibi TriPoly 3D — Stylized Low Poly
+Geometria triangular real e otimizada, sem microtriângulos simulados. Proporções chibi, cores vivas harmoniosas, iluminação suave, profundidade, silhuetas claras, materiais facetados e qualidade acima da contagem de polígonos. Ilhas circulares com centro livre. Não mudar estilo aprovado nem introduzir pixel art ou estética de cubos. Referência artística em references/base.png (importação pendente). Imagens de referência não são modelos 3D.
