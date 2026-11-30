@@ -1,0 +1,2 @@
+# Estado compartilhado
+2026-11-29: repositório Minimundos criado pelo proprietário e documentação inicial registrada. V0.4 preservada no pacote local; ainda não importada ao GitHub. Não há jogo jogável nem deploy confirmado no repositório. Não houve auditoria nova nem teste físico. Próximo passo: importar protótipo e referência e acionar Codex para M0. Registrar Issue/PR, SHA, resultados e pendências.
