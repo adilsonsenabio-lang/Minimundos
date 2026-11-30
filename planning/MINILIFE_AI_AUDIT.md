@@ -107,3 +107,42 @@ Na futura M3 autorizada, implementar primeiro uma seleção Utility AI pequena e
 ---
 
 [WORK→CHATGPT] Revisão solicitada. Esta Issue contém o relatório e as evidências com links; a entrega documental não executou nem alterou o jogo. Aguardo revisão independente.
+
+## Complemento de revisão — contratos tipados e validação de aprendizagem
+
+Especificação original para implementação futura, não código integrado nem executado. A primeira entrega de Utility AI não depende de persistência de aprendizagem; o armazenamento adaptativo é incremento posterior no sandbox expressamente autorizado, nunca antecipação de M2/M3 do jogo principal. Os trechos abaixo são assinaturas conceituais em GDScript 4.x, a validar pelo compilador quando implementados. Cada classe pertence a um arquivo próprio; nenhuma herda do projeto externo.
+
+| Tipo | Campos e assinatura proposta | Invariantes |
+|---|---|---|
+| `WorldSnapshot extends RefCounted` | `var tick: int`, `var actor_position: Vector3`, `var reachable_ids: Array[StringName]`, `var available_ids: Array[StringName]`, `var activity: StringName`, `var paused: bool` | Cópia efêmera por decisão, somente fatos internos; sem persistir posição de cursor, atividade externa ou dados pessoais. |
+| `ActionCandidate extends RefCounted` | `var id: StringName`, `var target_id: StringName`, `var category: StringName`, `var estimated_seconds: float`, `var interruptible: bool`; `func is_eligible(snapshot: WorldSnapshot) -> bool` | Valida alvo, alcance, pausa, segurança e disponibilidade antes de score; convite/toque explícito tem caminho de interrupção seguro. |
+| `UtilityScorer extends RefCounted` | `func score(snapshot: WorldSnapshot, candidate: ActionCandidate, preference: float, recent_count: int) -> float`; `func choose(snapshot: WorldSnapshot, candidates: Array[ActionCandidate], seed: int) -> ActionCandidate` | Score finito limitado a 0–1; sem ação elegível retorna null e executor fica neutro; ordenação estável por ID, seed e desempate determinístico; jamais contorna filtro de segurança. |
+| `ActionExecutor extends Node` | `signal action_finished(action_id: StringName, completed: bool)`; `func start(candidate: ActionCandidate, snapshot: WorldSnapshot) -> bool`; `func cancel(reason: StringName) -> void`; `func step(delta: float, snapshot: WorldSnapshot) -> void` | Uma ação ativa; revalidar alvo em cada transição; cancelar quando removido ou interrompido; não tratar cancelamento como rejeição da criança. |
+| `PreferenceStore extends RefCounted` | `func get_weight(category: StringName) -> float`; `func record_explicit_choice(category: StringName, event_id: StringName) -> bool`; `func advance_valid_choice_epoch() -> void`; `func serialize() -> Dictionary`; `func restore(data: Dictionary) -> bool`; `func reset() -> void` | Allowlist de categorias, 0–1, sem eventos brutos em save; dedupe efêmera em memória com ID da interação confirmada; dados inválidos retornam a estado neutro, sem apagar save original. Nenhuma atividade observada ou ausência gera crédito. |
+
+### Modelo adaptativo candidato, apenas para testar
+
+Categorias sintéticas: brincar, explorar, descansar. Começar pesos em 0.5; para escolha explícita válida, atualizar peso da categoria selecionada por `w = clampf(w + 0.25 * (1.0 - w), 0.0, 1.0)`. Antes de cada nova escolha válida, aplicar retenção `w = 0.5 + (w - 0.5) * 0.9` somente às categorias não selecionadas, uma vez por evento aceito. Não aplicar decadência por relógio, fechamento, inatividade, silêncio ou ausência. Peso influencia somente preferência relativa entre ações elegíveis; proposta de score: 0.40 adequação + 0.25 novidade + 0.20 acessibilidade + 0.15 peso, fatores normalizados 0–1. Cooldown/histerese e possibilidade de interrupção são controles separados. Os coeficientes são hipóteses iniciais de teste, não parâmetros artísticos ou científicos aprovados. Sem aprendizagem em modo básico; peso neutro fixo. Save de preferência candidato: `{"version":1,"weights":{"brincar":0.5,"explorar":0.5,"descansar":0.5}}`; preservar dados externos a esse subobjeto, validar chaves/tipos/valores finitos, manter cópia recuperável e reset apenas da preferência.
+
+### Fixtures de teste sintético propostas
+
+- **Aprendizagem:** iniciar todos os pesos em 0.5, quatro escolhas explícitas distintas de brincar (IDs b1–b4). Esperar peso brincar 0.841796875 e demais 0.5, tolerância 1e-6. Repetir b4 não altera estado; evento inválido ou categoria desconhecida não altera nada.
+- **Retenção/ausência:** serializar após b4, simular fechamento por 30 dias, restaurar; esperar pesos idênticos e nenhuma mensagem de cobrança. Nenhuma atualização por frame ou por relógio.
+- **Adaptação:** após b4, oito escolhas válidas de explorar com IDs novos. Brincar decai para aproximadamente 0.6471, explorar cresce para 0.94994354; explorar supera brincar, sem tornar descanso inelegível. Comparar com baseline neutro no mesmo snapshot e seed.
+- **Esquecimento gradual/reset:** após b4, 30 escolhas válidas de outra categoria deixam brincar a aproximadamente 0.51449 (distância da neutralidade inferior a 0.02); reset explícito devolve todos os pesos a 0.5, preservando demais campos de save. Não confundir esquecimento por experiências novas com punição por ausência.
+- **Persistência:** roundtrip versão 1 reproduz todos os pesos com tolerância 1e-6; rejeitar NaN, infinito, tipos inválidos e versão desconhecida sem destruir arquivo original; testar campo ausente com default neutro, e recuperação após gravação interrompida. Nenhuma chave de identidade, evento bruto ou telemetria.
+- **Segurança/variedade:** 100 decisões com três ações elegíveis e seeds fixas; repetir trace com mesma seed gera resultado idêntico. Em cenário com objeto removido, rota bloqueada, pausa e interrupção, zero execução inválida; caso sem elegíveis, estado neutro. Convite explícito continua disponível independentemente dos pesos. Incluir sessão com somente uma ação elegível, sem penalizar repetição inevitável.
+
+### Métricas e critérios de revisão
+
+| Métrica | Método e critério inicial |
+|---|---|
+| Elegibilidade e determinismo | Contagem de ações inválidas = 0; igualdade de trace para mesma seed e fixture. |
+| Diversidade | Número de categorias distintas, entropia normalizada e maior sequência de repetição em 100 decisões; registrar distribuição e comparar com baseline. Em fixture simétrica com pelo menos três alternativas, meta proposta de três categorias observadas e nenhuma sequência superior a três sem causa de elegibilidade; calibrar sem forçar variedade artificial. |
+| Adaptação | Diferença de peso e ordenação após oito escolhas explícitas; cruzamento esperado na fixture. Reportar decisões até cruzamento; sem inferir afeto real. |
+| Esquecimento | Distância absoluta até 0.5 após 30 escolhas alternativas inferior a 0.02 na fixture; reset exato; inatividade isolada provoca mudança zero. |
+| Persistência | Erro numérico máximo 1e-6 no roundtrip; zero perda de outros campos; zero aceitação de entrada não permitida. |
+| Execução | Contar cancelamentos seguros e ações simultâneas; máximo uma ação ativa por ator, zero transição insegura. |
+| Desempenho | Medir p50/p95/p99 de tempo de decisão, frame time e memória no mesmo cenário com e sem adaptação; registrar hardware/renderizador e número de atores. Limites físicos dependem de baseline aprovado; nenhuma medição efetuada nesta auditoria. |
+
+O próximo executor deverá materializar fixtures em testes headless, registrar comandos e resultados reais, confrontar os valores calculados e revisar interfaces antes de integração. Nada deste complemento libera #7 ou marco M2–M10; permanece sujeito à revisão independente do Head Coach.
