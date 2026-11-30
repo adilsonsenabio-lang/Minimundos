@@ -12,3 +12,7 @@ Protocolo ampliado para ChatGPT, Work e Codex. Nenhuma tarefa de jogo foi execut
 
 ## Colaboração V3 — Head Coach
 Mandato operacional registrado: ChatGPT coordena e delega tarefas; Work e Codex podem modificar código e demais arquivos dentro do escopo autorizado, com testes e PR. Autorizações estratégicas e aprovação de merge/publicação permanecem com o proprietário. Nenhuma tarefa funcional foi iniciada por esta atualização documental. Gatilho automático ainda não configurado; consultar Issues e protocolo V3 para o próximo trabalho.
+
+## M0 — Fundação Godot em revisão
+
+Issue #1. A branch `codex/issue-1` entrega o projeto 3D em `game/`, a auditoria do protótipo e as instruções de execução e validação. Importação, cena principal e smoke test headless passaram no Godot 4.7.2. Comparação gráfica, exportações e testes físicos seguem pendentes. V0.4 e entrada do Pages preservadas. Aguardar revisão e aceite do proprietário antes de autorizar M1. O PR e o relatório com SHA ficam vinculados na Issue #1.

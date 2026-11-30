@@ -5,7 +5,7 @@
 - [x] Aprovar Game Design V1.0, Godot 4.x e roadmap First Life.
 - [ ] Importar references/base.png — pendência artística; não bloqueia M0.
 - [ ] Validar publicação GitHub Pages — independente do projeto nativo.
-- [ ] M0 — Fundação Godot (Issue #1): autorizada, aguarda execução do Codex.
+- [ ] M0 — Fundação Godot (Issue #1): entrega em revisão, aguarda aceite do proprietário.
 - [ ] M1 — MiniMundo 3D.
 - [ ] M2 — Princesa e mascote.
 - [ ] M3 — MiniLife AI: autonomia.

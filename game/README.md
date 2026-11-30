@@ -1,0 +1,47 @@
+# MiniMundos M0
+
+Instale o editor padrão do [Godot 4.7.2 estável](https://godotengine.org/download/archive/), edição sem .NET. No gerenciador do Godot, escolha **Importar**, selecione `game/project.godot` e pressione **F5** no editor. A cena abre com câmera fixa, iluminação e geometria provisória. O projeto usa GDScript tipado e dispensa plugins.
+
+## Execução e testes
+
+Na raiz do repositório, com o binário disponível como `godot`:
+
+```sh
+godot --path game
+godot --headless --path game --editor --import
+godot --headless --path game --quit-after 5
+godot --headless --path game --script res://tests/foundation_smoke.gd
+```
+
+No Linux do Codex, com Godot `4.7.2.stable.official.ed1daf0bf`, os três comandos headless saíram com código 0. O teste verificou a cena principal, câmera ativa, ambiente, luz, duas malhas e as ações de entrada. A saída confirmou `M0: cena principal e ações de entrada verificadas.`
+
+As tentativas gráficas com `godot --path game --rendering-method gl_compatibility --quit-after 15` e com `--rendering-method mobile` falharam na inicialização do servidor de vídeo (X11 e Wayland indisponíveis). A validação visual e a comparação dos renderizadores ficam pendentes. Os testes headless usam vídeo simulado e verificam o carregamento da cena.
+
+## Organização e entrada
+
+| Pasta | Responsabilidade |
+|---|---|
+| `world/` | Cenas de mundo, presets e estruturas protegidas |
+| `assets/` | Recursos visuais e sonoros originais e catálogos |
+| `characters/` | Cenas, componentes e animação de personagens |
+| `navigation/` | Navegação e planejamento de deslocamento |
+| `mini_life/` | Estado, percepção, decisões e memória comportamental |
+| `interactions/` | Objetos interativos e efeitos das interações |
+| `input/` | Tradução de gestos e entrada física em ações |
+| `ui/` | Interface e apresentação de estado |
+| `persistence/` | Formatos versionados e dados de save |
+| `tests/` | Testes executáveis pelo Godot |
+
+Use `snake_case` em nomes de arquivos e ações, `PascalCase` em nós e tipos, e tipagem em parâmetros, retornos e estado de GDScript. Use cenas e recursos reutilizáveis em cada área.
+
+O Input Map reserva `interact` (clique primário), `camera_orbit` (botão direito), `camera_pan` (botão do meio), `camera_zoom_in` e `camera_zoom_out` (roda), `camera_reset` (R) e `cancel` (Esc). A M0 apenas cadastra as ações. A implementação futura deve distinguir toque simples de arrasto e converter pinça e deslocamento de dois dedos nas mesmas intenções de câmera.
+
+## Perfis e validação futura
+
+- **Compatibility** é o padrão inicial para notebook e mobile, com OpenGL e foco em cobertura de hardware. **Mobile** é candidato em aparelhos compatíveis com a API gráfica exigida pelo Godot. Compare os dois com a mesma cena, resolução e câmera antes de trocar o padrão.
+- **Android:** instalar templates da versão do motor, JDK e Android SDK conforme os requisitos do Godot. Exportar APK de depuração e testar em aparelho físico. Conferir toque, proporções da tela, retomada após suspensão e estabilidade.
+- **iPad:** instalar templates, usar macOS com Xcode e configurar assinatura e provisionamento. Rodar em iPad físico e conferir orientação, toque, área segura e estabilidade.
+- **Desktop:** instalar templates e exportar para o sistema-alvo. Abrir no notebook, verificar janela, redimensionamento, câmera e entrada de mouse e teclado quando disponíveis.
+- Em aparelhos reais, anotar modelo, sistema, resolução, versão do motor e renderizador. Repetir a mesma sequência em cada perfil, medir FPS, tempo de quadro (mediana e p95), CPU/GPU, memória, temperatura após sessão contínua e resposta ao toque. Usar 30 FPS sustentados como referência inicial e avaliar 60 FPS onde houver margem, preservando silhueta, volume e detalhes úteis. Sem teto arbitrário de polígonos.
+
+Nenhuma exportação ou validação física foi executada na M0. Consulte também a [arquitetura e auditoria V0.4](../ARCHITECTURE.md).
