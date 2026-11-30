@@ -1,2 +1,5 @@
 # Desempenho
 Mobile primeiro. V0.4 reportada com 6.112 triângulos no cenário inicial; verificar na auditoria. Sem microtriângulos artificiais. Medir FPS, frame time, memória e responsividade em aparelho real; não confundir emulação com teste físico. Metas iniciais propostas: 30 FPS estáveis em aparelhos modestos e 60 FPS quando possível, ajustar após baseline. Priorizar geometria útil, materiais e chamadas de desenho; evitar shaders pesados sem ganho visual demonstrado. WebGL ainda não validado no aparelho.
+
+## Godot e plataformas
+Qualidade artística e geométrica são critérios primários. Não reduzir malhas por uma meta arbitrária de triângulos: preservar silhueta, volume e detalhes perceptíveis. Medir CPU/GPU, frame time, memória e temperatura em aparelho físico quando disponível. Avaliar renderizadores Compatibility/Mobile e perfis gráficos, justificar por dados; desktop e tablet como alternativas caso mobile não sustente a experiência. Teste de iPad/exportação iOS depende de ambiente e dispositivo adequados. Não prometer compatibilidade ou desempenho antes de validar.
