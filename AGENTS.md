@@ -1,0 +1,2 @@
+# AGENTS.md — MiniMundos
+Antes de qualquer tarefa, leia GAME_DESIGN.md, ART_DIRECTION.md, ARCHITECTURE.md, PERFORMANCE.md, ROADMAP.md, TASKS.md, DECISIONS.md e communication/PROTOCOL.md e PROJECT_STATE.md. Consulte Issues e PRs relevantes. Preserve a V0.4 em prototype/v04 como referência; não reescreva sem autorização. Trabalhe em branch própria, uma tarefa autorizada por vez, teste, registre resultados reais e abra PR. Não mescle automaticamente. Não adicionar dependências, mudar engine ou publicar sem aprovação. Não incluir dados pessoais, credenciais ou tokens.
