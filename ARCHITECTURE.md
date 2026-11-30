@@ -1,0 +1,2 @@
+# Arquitetura proposta
+V0.4 é referência funcional HTML/WebGL com alternativa Canvas. Auditoria precede decisão de engine (Godot 4 é candidato, não decisão aprovada). Separar estado, catálogo de assets, mundo/presets, renderização, entrada, edição, UI, persistência e testes. Mobile: toque, pinça, arrastar, toolbar contextual; desktop: mouse/teclado. Formato de save versionado, migração explícita, dados independentes do renderizador. Preservar geometria protegida e exportação existente durante avaliação.
