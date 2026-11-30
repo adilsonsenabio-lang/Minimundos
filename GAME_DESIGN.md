@@ -1,6 +1,6 @@
 # MiniMundos — Game Design V1.0
 
-Direção conceitual aprovada pelo proprietário. Este documento descreve objetivos de produto, não funcionalidades já implementadas. A arquitetura, os orçamentos e a ordem técnica definitiva dependem da auditoria M0 e da aprovação de implementação.
+Direção conceitual aprovada pelo proprietário. Este documento descreve objetivos de produto, não funcionalidades já implementadas. Godot 4.x e a ordem técnica First Life foram aprovadas; arquitetura detalhada e orçamentos serão validados em M0.
 
 ## Conceito
 Criador de personagens + pet virtual + simulador de vida + sandbox 3D. Uma experiência acolhedora para crianças pequenas: criar uma princesa, criar seu mascote e vê-los viver, brincar e explorar juntos um MiniMundo interativo. Os personagens devem ter autonomia, e o mascote é coprotagonista, nunca mero acessório. Interface acessível sem depender de leitura; sem morte, punição por ausência ou obrigação de jogar diariamente.
@@ -34,4 +34,4 @@ Chibi TriPoly 3D — Stylized Low Poly. Geometria triangular real, qualidade art
 
 ## 10. Roadmap conceitual aprovado
 M0 fundação tecnológica e arquitetura; M1 criação modular princesa 3D; M2 criação modular mascote 3D; M3 entrada no mundo; M4 movimento autônomo e navegação; M5 cérebro comportamental; M6 interações ambientais; M7 emoções, memória e vínculos; M8 cuidados e brincadeiras; M9 decoração; M10 clima, estações e eventos; M11 presets temáticos; M12 progressão e coleções; M13 polimento artístico e otimização mobile; M14 Android e avaliação desktop/Steam.
-O ROADMAP.md técnico anterior permanece como planejamento preliminar até sua reconciliação após M0. Nenhuma fase nova está autorizada para execução automaticamente.
+A enumeração acima é o mapa conceitual original, não a fila de implementação. A ordem técnica oficial aprovada está em ROADMAP.md (First Life, M0–M10). M0 está autorizada; M1 em diante não. A ordem da experiência final do jogador continua criação da princesa → criação do mascote → entrada no MiniMundo.
