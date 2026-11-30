@@ -5,7 +5,9 @@ const Snapshot := preload("res://ai/world_snapshot.gd")
 const Scorer := preload("res://ai/utility_scorer.gd")
 const Executor := preload("res://ai/action_executor.gd")
 const Memory := preload("res://ai/experience_memory.gd")
-const NEUTRAL := {"brincar": 0.5, "explorar": 0.5, "descansar": 0.5}
+const Prefs := preload("res://ai/preference_store.gd")
+const NEUTRAL := Prefs.NEUTRAL
+signal state_changed
 const PROFILES := {
 	"Curiosa": {"brincar": 0.45, "explorar": 1.0, "descansar": 0.25},
 	"Brincalhona": {"brincar": 1.0, "explorar": 0.45, "descansar": 0.25},
@@ -25,7 +27,9 @@ var paused := false
 var executor := Executor.new()
 var memory := Memory.new()
 var scorer: Scorer
-var weights: Dictionary = {}
+var preferences := Prefs.new()
+var adaptive := true
+var invitation_id := 0
 var completed := 0
 var cancelled := 0
 
@@ -46,7 +50,7 @@ func step(delta: float) -> void:
 		needs[group] = minf(1.0, float(needs[group]) + delta * 0.033)
 	var world := snapshot()
 	if executor.active == null:
-		var next := scorer.choose(world, actions, memory, weights)
+		var next := scorer.choose(world, actions, memory, preferences.weights if adaptive else {})
 		executor.start(next, world)
 	executor.step(delta, world)
 
@@ -56,7 +60,12 @@ func invite(id: String) -> bool:
 	for action in actions:
 		if id == action.id and action.eligible(world):
 			executor.cancel()
-			return executor.start(action, world)
+			var accepted := executor.start(action, world)
+			if accepted and adaptive:
+				invitation_id += 1
+				preferences.record_explicit_choice(action.category, invitation_id)
+				state_changed.emit()
+			return accepted
 	return false
 
 
@@ -65,5 +74,6 @@ func _finished(action: Action, success: bool) -> void:
 		completed += 1
 		needs[action.category] = maxf(0.0, float(needs[action.category]) - 0.58)
 		memory.completed(action.id)
+		state_changed.emit()
 	else:
 		cancelled += 1
