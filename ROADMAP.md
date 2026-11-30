@@ -1,5 +1,5 @@
 # Roadmap de implementação — First Life
-Aprovado pelo proprietário. Godot 4.x é a engine escolhida. O Game Design V1.0 continua sendo a visão do produto; esta ordem técnica valida primeiro a vida autônoma dos personagens. M0 está autorizada; as demais etapas exigem aceite da anterior e autorização de execução.
+Aprovado pelo proprietário. Godot 4.x é a engine escolhida. O Game Design V1.0 continua sendo a visão do produto; esta ordem técnica valida primeiro a vida autônoma dos personagens. M0 aceita e mesclada; M1 autorizada em 30/11/2026. As demais etapas exigem aceite da anterior e autorização de execução.
 
 | Marco | Entrega | Aceite principal |
 |---|---|---|
