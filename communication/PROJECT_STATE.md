@@ -6,3 +6,6 @@ O HTML e LEIA-ME da V0.4 foram importados em prototype/v04 e seus hashes Git con
 
 ## Atualização — First Life
 Godot 4.x e roadmap técnico First Life aprovados. Issue #1 passa a M0 Fundação Godot, autorizada para execução quando Codex for acionado. V0.4 intacta; referência PNG ainda pendente, sem bloquear M0; Pages não validado. Nenhum código Godot ou teste novo produzido nesta atualização documental. M1–M10 aguardam aceite e autorização. Consultar ROADMAP.md, TASKS.md e Issue #1 como estado atual.
+
+## Colaboração v2
+Protocolo ampliado para ChatGPT, Work e Codex. Nenhuma tarefa de jogo foi executada por esta configuração. Autorizações já existentes permanecem válidas; novas tarefas Work exigem Issue própria autorizada. Sem gatilho automático configurado.
