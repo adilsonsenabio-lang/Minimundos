@@ -31,3 +31,6 @@ https://help.openai.com/pt-br/articles/20001275-chatgpt-work-and-codex
 - Criação e planejamento ChatGPT: agendamento separado a cada duas horas, para avançar especificações e autorizar no máximo uma tarefa de preparação independente por ciclo. Não duplicar revisão/correção do supervisor.
 - Primeira rodada criativa: Issue #5, preparação documental artística/técnica da ilha M1, atribuída ao Work. M0 segue em revisão no PR #3; não iniciar implementação M1 nem mesclar sem aceite.
 - Agendamento não comprova execução; validar os resultados de cada rodada no GitHub.
+
+## Complemento V5 — proposta de alinhamento
+Consultar PROTOCOL.md V5. Quatro agendamentos horários preservados; planejamento alterna CRIATIVO e CHATGPT-EXEC, sem delegação própria; supervisor único delegador. A configuração real deve ser verificada no agendador; este documento não comprova execução. Sem novo agendamento, sem merge automático.
