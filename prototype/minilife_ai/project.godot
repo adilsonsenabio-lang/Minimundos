@@ -1,0 +1,19 @@
+; MiniLife AI | sandbox independente
+config_version=5
+
+[application]
+config/name="MiniLife AI - Jardim das Descobertas"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/main_scene="res://demo/garden.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="MiniMundos_MiniLife_Sandbox"
+
+[display]
+window/size/viewport_width=1100
+window/size/viewport_height=680
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.83, 0.9, 0.85, 1)
