@@ -88,6 +88,7 @@ func _run() -> void:
 		"Botão visível restaura a câmera")
 
 	await _verify_two_finger_translation(camera, reset_button)
+	await _verify_pan_event_order(camera)
 
 	if failures == 0:
 		print("M1: terreno, colisão e câmera verificados com entrada sintética.")
@@ -153,6 +154,38 @@ func _verify_two_finger_translation(camera: IslandCamera, reset_button: Button) 
 		"Perda de foco descarta o gesto pendente")
 	_mouse_drag(Vector2(30.0, 0.0), MOUSE_BUTTON_MASK_RIGHT)
 	_check(not is_equal_approx(camera.yaw, camera.initial_yaw), "Mouse volta após a perda de foco")
+
+
+func _verify_pan_event_order(camera: IslandCamera) -> void:
+	var positions: Array[Vector2] = [Vector2(300.0, 280.0), Vector2(350.0, 280.0)]
+	var shift := Vector2(45.0, 0.0)
+	var expected_focus: Vector3
+	var expected_size: float
+	for split_frames: bool in [false, true]:
+		for first: int in [0, 1]:
+			camera.reset_view()
+			var initial_size: float = camera.size
+			_touch(0, positions[0], true)
+			_touch(1, positions[1], true)
+			_drag(first, positions[first] + shift)
+			if split_frames:
+				await _next_gesture_frame()
+			_drag(1 - first, positions[1 - first] + shift)
+			await _next_gesture_frame()
+			_touch(0, positions[0] + shift, false)
+			_touch(1, positions[1] + shift, false)
+			if not split_frames and first == 0:
+				expected_focus = camera.focus
+				expected_size = camera.size
+				_check(expected_focus.length() > 0.0
+					and expected_focus.length() < camera.island_radius * 0.62,
+					"Pan de referência desloca o foco sem atingir o limite")
+				_check(is_equal_approx(expected_size, initial_size), "Pan de referência conserva zoom")
+			else:
+				_check(camera.focus.is_equal_approx(expected_focus)
+					and is_equal_approx(camera.size, expected_size),
+					"Mesmo foco e zoom: separado %s, primeiro %d (foco %s, esperado %s)" %
+					[split_frames, first, camera.focus, expected_focus])
 
 
 func _next_gesture_frame() -> void:

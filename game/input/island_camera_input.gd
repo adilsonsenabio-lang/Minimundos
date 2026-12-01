@@ -8,7 +8,8 @@ const MIN_PINCH_DISTANCE: float = 8.0
 var touches: Dictionary[int, Vector2] = {}
 var pair_start_distance: float
 var pair_start_size: float
-var pair_center: Vector2
+var pair_start_center: Vector2
+var pair_start_focus: Vector3
 var pair_pending: bool = false
 
 
@@ -73,7 +74,8 @@ func _begin_pair() -> void:
 	if touches.size() != 2:
 		return
 	var points: Array[Vector2] = touches.values()
-	pair_center = (points[0] + points[1]) * 0.5
+	pair_start_center = (points[0] + points[1]) * 0.5
+	pair_start_focus = camera.focus
 	pair_start_distance = _pinch_distance(points)
 	pair_start_size = camera.size
 
@@ -88,10 +90,9 @@ func _flush_pair() -> void:
 	pair_pending = false
 	var points: Array[Vector2] = touches.values()
 	var center := (points[0] + points[1]) * 0.5
-	# Use the start of the pair so an intermediate clamp cannot accumulate zoom.
+	# Anchor both transforms to the start of the pair, independent of intermediate frames.
 	camera.set_zoom_size(pair_start_size * pair_start_distance / _pinch_distance(points))
-	camera.pan(center - pair_center)
-	pair_center = center
+	camera.pan_from(center - pair_start_center, pair_start_focus, pair_start_size)
 
 
 func _handle_mouse(event: InputEvent) -> bool:

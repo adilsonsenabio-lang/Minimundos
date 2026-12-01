@@ -30,11 +30,15 @@ func orbit(relative: Vector2) -> void:
 
 
 func pan(relative: Vector2) -> void:
-	var world_per_pixel: float = size / maxf(get_viewport().get_visible_rect().size.y, 1.0)
+	pan_from(relative, focus, size)
+
+
+func pan_from(relative: Vector2, origin: Vector3, reference_size: float) -> void:
+	var world_per_pixel: float = reference_size / maxf(get_viewport().get_visible_rect().size.y, 1.0)
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
 	var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var offset := (-relative.x * right + relative.y * forward / sin(pitch)) * world_per_pixel
-	focus = (focus + offset).limit_length(island_radius * 0.62)
+	focus = (origin + offset).limit_length(island_radius * 0.62)
 	_update_pose()
 
 
