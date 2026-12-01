@@ -6,7 +6,8 @@ const Model := preload("res://ai/garden_model.gd")
 var storage: Storage
 var document: Dictionary
 var writable: bool
-var status: String
+var load_source: String
+var last_write := "nenhuma nesta sessão"
 var worker := Thread.new()
 var pending: Dictionary = {}
 
@@ -16,7 +17,9 @@ func _init(filename: String, model: Model) -> void:
 	var loaded := storage.load_local()
 	document = loaded.document
 	writable = loaded.writable
-	status = loaded.source
+	load_source = loaded.source
+	if not writable:
+		last_write = "indisponível · dados protegidos"
 	var section: Dictionary = document.get("minilife", {})
 	model.preferences.restore(section.get("weights", {}))
 	var experiences: Dictionary = section.get("experiences", {})
@@ -44,16 +47,23 @@ func poll() -> void:
 			pending = {}
 		else:
 			writable = false
-			status = "Falha ao iniciar gravação (%s)" % error_string(err)
+			last_write = "erro ao iniciar (%s)" % error_string(err)
 
 
 func _collect() -> void:
 	var result: Error = worker.wait_to_finish()
 	if result == OK:
-		status = "Salvo neste aparelho"
+		last_write = "concluída"
 	else:
 		writable = false
-		status = "Gravação suspensa (%s)" % error_string(result)
+		last_write = "erro (%s)" % error_string(result)
+
+
+
+func write_status() -> String:
+	if writable and (worker.is_started() or not pending.is_empty()):
+		return "pendente"
+	return last_write
 
 
 func finish() -> void:

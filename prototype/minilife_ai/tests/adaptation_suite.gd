@@ -123,7 +123,7 @@ func files() -> bool:
 	expect(raw_write(path, broken_again), "segunda corrupção do principal")
 	var recovered_model := Model.new()
 	var recovered_session := Session.new(path, recovered_model)
-	expect(recovered_session.status == "recuperado .bak", "segunda recuperação pelo backup")
+	expect(recovered_session.load_source == "recuperado .bak", "segunda recuperação pelo backup")
 	recovered_model.state_changed.connect(recovered_session.queue_state.bind(recovered_model))
 	expect(recovered_model.invite("bola"), "escolha que dispara a segunda recuperação")
 	recovered_session.finish()
@@ -135,7 +135,7 @@ func files() -> bool:
 	recovered_session.finish()
 	var restarted_model := Model.new()
 	var restarted_session := Session.new(path, restarted_model)
-	expect(restarted_session.status == "principal" and restarted_model.preferences.weights.explorar == 0.625,
+	expect(restarted_session.load_source == "principal" and restarted_model.preferences.weights.explorar == 0.625,
 		"nova preferência carregada do principal após reabrir")
 	expect(restarted_session.document.get("other", {}).get("fixture") == 19,
 		"campo externo preservado após duas recuperações")

@@ -58,7 +58,9 @@ func run() -> void:
 	garden.profile_picker.item_selected.emit(2)
 	expect(garden.model.profile == "Tranquila", "personalidade pelo painel")
 	garden.tabs.current_tab = 1
-	expect(garden.diagnostic.is_visible_in_tree() and garden.diagnostic.text.contains("Necessidade"), "diagnóstico")
+	expect(garden.diagnostic.is_visible_in_tree() and garden.diagnostic.text.contains("Necessidade")
+		and garden.diagnostic.text.contains("Save aberto de · novo")
+		and garden.diagnostic.text.contains("Última gravação · "), "diagnóstico")
 	garden.tabs.current_tab = 0
 	if DisplayServer.get_name() != "headless":
 		var original_size := root.size

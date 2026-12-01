@@ -50,3 +50,17 @@ godot --resolution 1100x680 --max-fps 60 --disable-vsync --script res://tests/de
 No PowerShell, execute `./tests/retention.ps1 -Godot 'CAMINHO_DO_GODOT_CONSOLE.exe'` para envelhecer um save sintético em 30 dias e reabri-lo em outro processo. Para guardar uma captura do teste gráfico, passe também `--capture=CAMINHO.png` depois de `--`.
 
 Os parâmetros da fixture foram fixados no primeiro incremento. Os resultados incluem métricas e limites de interpretação. [Fixture de diversidade](tests/FIXTURE.md) · [Relatório de execução](tests/RESULTADOS.md)
+
+### Reteste de memória
+
+No diagnóstico, **Save aberto de** indica a origem usada ao iniciar a cena. **Última gravação** indica a situação da sessão atual. Antes de fechar, anote os três pesos de preferência e a situação da gravação. Reabra a mesma instalação e compare os pesos antes de aceitar convites. Anote se houve saída normal, retorno do segundo plano ou encerramento pelos recentes. Perfil, necessidades e contadores são estados da sessão.
+
+Para verificar a restauração pela cena em dois processos headless, rode a partir da raiz do repositório, com um diretório descartável novo:
+
+```sh
+fixture=$(mktemp -d)
+godot --headless --path prototype/minilife_ai --script res://tests/scene_restart_probe.gd -- write "$fixture/synthetic.json"
+godot --headless --path prototype/minilife_ai --script res://tests/scene_restart_probe.gd -- read "$fixture/synthetic.json"
+```
+
+O primeiro processo aciona o botão de convite e fecha a cena sem esperar a conclusão da gravação. O segundo abre o mesmo arquivo sintético e mede a preferência antes de qualquer ação.

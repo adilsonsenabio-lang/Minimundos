@@ -211,7 +211,8 @@ func _update_panel() -> void:
 		var f: Dictionary = model.scorer.factors[id]
 		lines.append("%s %.2f  ·  %.2f / %.2f / %.2f / %.2f" % [id, f.total, f.fit, f.novelty, f.access, f.weight])
 	lines.append("")
-	lines.append("Save local · " + saves.status)
+	lines.append("Save aberto de · " + saves.load_source)
+	lines.append("Última gravação · " + saves.write_status())
 	diagnostic.text = "\n".join(lines)
 
 

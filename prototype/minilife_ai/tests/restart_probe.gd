@@ -18,7 +18,7 @@ func _initialize() -> void:
 		session.queue_state(model)
 		session.finish()
 	elif args[0] == "read":
-		if session.status != "principal" or model.memory.ages != {"sombra": 0}:
+		if session.load_source != "principal" or model.memory.ages != {"sombra": 0}:
 			quit(1)
 			return
 	else:
