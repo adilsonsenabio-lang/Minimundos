@@ -6,6 +6,7 @@ const Router := preload("res://hybrid/reflection_router.gd")
 const Fake := preload("res://hybrid/fake_provider.gd")
 const Absent := preload("res://hybrid/no_provider.gd")
 const Storage := preload("res://hybrid/reflection_memory.gd")
+const Demo := preload("res://hybrid/demo.tscn")
 const OFFER := '{"schema":1,"target":"sombra","reason":"descanso","boost":0.04,"ttl":20}'
 
 var failures: int = 0
@@ -139,6 +140,34 @@ func run() -> void:
 	expect(memory.clear() == OK and Storage.new(path).load_last().is_empty(), "rollback explícito")
 	expect(FileAccess.get_file_as_string(folder.path_join("jardim.json")) == "save sintético independente",
 		"isolamento do save nativo")
+	var demo = Demo.instantiate()
+	demo.memory = Storage.new(folder.path_join("preview.json"))
+	root.add_child(demo)
+	demo.set_process(false)
+	demo.set_physics_process(false)
+	expect(demo.memory.save_last(choice) == OK, "prévia anterior sintética")
+	demo.saved = demo.memory.load_last()
+	demo._mode(1)
+	demo._request()
+	demo.router.advance(0.1)
+	expect(demo.router.choice.get("target") == "sombra", "proposta recebida antes do bloqueio")
+	demo.model.blocked["sombra"] = true
+	demo._save()
+	expect(demo.notice.contains("inelegível") and demo.memory.load_last() == choice
+		and demo.saved == choice, "bloqueio tardio recusa e preserva a última prévia")
+	demo.model.blocked.clear()
+	demo.router.clock = demo.router.valid_until
+	demo._save()
+	expect(demo.notice.contains("expirou") and demo.memory.load_last() == choice,
+		"expiração no clique recusa mesmo antes da próxima atualização")
+	demo.router.advance(0.0)
+	demo._request()
+	demo.router.advance(0.1)
+	demo._save()
+	expect(is_equal_approx(demo.memory.load_last().get("boost", 0.0), 0.05),
+		"prévia atual e elegível pode ser guardada")
+	demo.memory.clear()
+	demo.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder.path_join("jardim.json")))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
 	var start := Time.get_ticks_usec()

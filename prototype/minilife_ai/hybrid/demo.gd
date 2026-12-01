@@ -76,8 +76,10 @@ func _request() -> void:
 
 
 func _save() -> void:
-	if router.choice.is_empty():
-		notice = "Nenhuma proposta válida para guardar"
+	var issue := router.choice_issue()
+	if not issue.is_empty():
+		notice = issue
+		_refresh()
 		return
 	var error := memory.save_last(router.choice)
 	if error == OK:
@@ -99,7 +101,7 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	var proposal := "—"
-	if not router.choice.is_empty() and router.choice.target in Routine.facts(model).eligible:
+	if router.choice_issue().is_empty():
 		var target: String = router.choice.target
 		var world := model.snapshot()
 		var native := native_preview.choose(world, model.actions, model.memory, model.preferences.weights)

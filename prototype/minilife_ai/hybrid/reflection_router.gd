@@ -83,6 +83,16 @@ func advance(seconds: float) -> void:
 	active.advance(seconds)
 
 
+func choice_issue() -> String:
+	if choice.is_empty():
+		return "Nenhuma proposta válida para guardar"
+	if clock >= valid_until:
+		return "A proposta expirou; solicite outra"
+	if choice.target not in Routine.facts(model).eligible:
+		return "O alvo ficou inelegível; solicite outra proposta"
+	return ""
+
+
 func cancel() -> void:
 	if active != null:
 		active.cancel()

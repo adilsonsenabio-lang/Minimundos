@@ -7,7 +7,7 @@ godot --path prototype/minilife_ai res://hybrid/demo.tscn
 godot --headless --path prototype/minilife_ai --script res://hybrid/hybrid_test.gd
 ```
 
-A simulação começa no modo **Nativa**, sem consulta. **Local simulado** e **Online simulado** usam fixtures determinísticas. Solicite uma reflexão para ver a validação, a origem, a latência simulada e o orçamento simulado. O botão de Flores é um convite nativo que testa aprendizagem. **Guardar prévia validada** grava somente o arquivo de reflexão `user://hybrid_reflection.json` com recuperação por cópia temporária ou backup. A leitura é apenas informativa após reabrir. **Apagar memória de reflexão** remove esse arquivo e as duas cópias; nenhum save do jardim é aberto pela demonstração.
+A simulação começa no modo **Nativa**, sem consulta. **Local simulado** e **Online simulado** usam fixtures determinísticas. Solicite uma reflexão para ver a validação, a origem, a latência simulada e o orçamento simulado. O botão de Flores é um convite nativo que testa aprendizagem. **Guardar prévia validada** grava somente o arquivo de reflexão `user://hybrid_reflection.json` com recuperação por cópia temporária ou backup. Antes de guardar, a demo reconfere a validade e a elegibilidade no contexto atual. Se falhar, mantém a última prévia guardada. A leitura é apenas informativa após reabrir. **Apagar memória de reflexão** remove esse arquivo e as duas cópias; nenhum save do jardim é aberto pela demonstração.
 
 ## Contratos reaproveitados
 
