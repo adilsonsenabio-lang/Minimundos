@@ -69,3 +69,9 @@ godot --headless --path game --script res://tests/island_smoke.gd
 ```
 
 O smoke da M1 mede a clareira e o contorno com raycasts e injeta eventos de mouse, tecla e toque no viewport. Também verifica o sinal de reset do botão. Validação visual, toque físico e aceite artístico seguem pendentes.
+
+### Pan e pinça de dois dedos
+
+Durante um gesto, o controlador de entrada entrega ao máximo uma atualização de pan e zoom por quadro. O zoom usa a distância entre os dedos no início do par; o pan usa o movimento do centro entre eles. Isso evita zoom residual no deslocamento conjunto, inclusive após atingir um limite. Se os eventos chegarem em quadros diferentes, pode haver uma variação transitória até a segunda posição chegar. Ao mudar a quantidade de dedos, a referência é renovada. O reset e a perda de foco descartam movimento pendente.
+
+O teste headless cobre as duas ordens de eventos em zoom mínimo, inicial e máximo, separação perto do limite de pinça, eventos em quadros separados, pinça e pan combinados, transições, reset e perda de foco. A validação física A3 da Issue #4 segue pendente.

@@ -39,8 +39,11 @@ func pan(relative: Vector2) -> void:
 
 
 func zoom(factor: float) -> void:
-	var portrait_scale := _portrait_scale()
-	size = clampf(size * factor, island_radius * 0.72, island_radius * 3.4 * portrait_scale)
+	set_zoom_size(size * factor)
+
+
+func set_zoom_size(target_size: float) -> void:
+	size = clampf(target_size, island_radius * 0.72, island_radius * 3.4 * _portrait_scale())
 
 
 func _portrait_scale() -> float:
