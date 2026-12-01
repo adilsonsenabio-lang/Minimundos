@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/island_terrain.gd" id="1_terrain"]
+[ext_resource type="Script" path="res://world/island_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://input/island_camera_input.gd" id="3_input"]
+
+[sub_resource type="Environment" id="Environment_island"]
+background_mode = 1
+background_color = Color(0.55, 0.74, 0.82, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.87, 0.92, 1, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Material_terrain"]
+vertex_color_use_as_albedo = true
+roughness = 1.0
+
+[node name="Island" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_island")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -32, 0)
+light_color = Color(1, 0.94, 0.81, 1)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Terrain" type="MeshInstance3D" parent="."]
+script = ExtResource("1_terrain")
+terrain_material = SubResource("Material_terrain")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Terrain"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/TerrainBody"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+projection = 1
+current = true
+script = ExtResource("2_camera")
+
+[node name="CameraInput" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("3_input")
+camera = NodePath("../Camera3D")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="ResetCamera" type="Button" parent="Interface"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -134.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 60.0
+grow_horizontal = 0
+focus_mode = 0
+text = "Recentralizar"
+
+[connection signal="pressed" from="Interface/ResetCamera" to="Camera3D" method="reset_view"]

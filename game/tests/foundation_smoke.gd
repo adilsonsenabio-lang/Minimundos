@@ -6,7 +6,7 @@ func _initialize() -> void:
 
 
 func _check_foundation() -> void:
-	var scene_path: String = ProjectSettings.get_setting("application/run/main_scene")
+	var scene_path := "res://world/foundation.tscn"
 	var load_result: Error = change_scene_to_file(scene_path)
 	if load_result != OK:
 		printerr("Falha ao carregar a cena principal: ", error_string(load_result))

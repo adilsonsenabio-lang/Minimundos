@@ -45,3 +45,27 @@ O Input Map reserva `interact` (clique primário), `camera_orbit` (botão direit
 - Em aparelhos reais, anotar modelo, sistema, resolução, versão do motor e renderizador. Repetir a mesma sequência em cada perfil, medir FPS, tempo de quadro (mediana e p95), CPU/GPU, memória, temperatura após sessão contínua e resposta ao toque. Usar 30 FPS sustentados como referência inicial e avaliar 60 FPS onde houver margem, preservando silhueta, volume e detalhes úteis. Sem teto arbitrário de polígonos.
 
 Nenhuma exportação ou validação física foi executada na M0. Consulte também a [arquitetura e auditoria V0.4](../ARCHITECTURE.md).
+
+## M1 — primeira implementação da ilha (Issue #10)
+
+F5 inicia `world/island.tscn`. A ilha circular tem clareira plana e livre, borda facetada, iluminação provisória e colisão estática até o contorno do terreno. No Inspector, o nó `Terrain` define raio, proporção da clareira, segmentos e material. A câmera usa o raio do terreno para calcular seus limites. A cena original da M0 continua disponível em `world/foundation.tscn`, e o teste `foundation_smoke.gd` aponta para ela.
+
+| Ação | Mouse e teclado | Toque |
+|---|---|---|
+| Orbitar | Arrastar com o botão direito | Arrastar com um dedo |
+| Aproximar ou afastar | Roda | Abrir ou fechar a pinça |
+| Deslocar o foco | Arrastar com o botão do meio | Mover dois dedos juntos |
+| Voltar à vista inicial | R ou botão **Recentralizar** | Botão **Recentralizar** |
+
+A órbita horizontal dá uma volta completa. A inclinação fica entre 20° e 78° e o foco permanece dentro de 62% do raio da ilha. O reset volta ao centro e reenquadra a ilha para a proporção atual da janela.
+
+Teste no notebook usando F5. Gire, aproxime e afaste até os limites, desloque até a borda, redimensione a janela e use o reset para conferir o enquadramento. Quando houver aparelho físico, repita em retrato e paisagem com toque, alternando entre um e dois dedos e verificando que a pinça desloca o foco sem girar a câmera. A matriz de validação e as decisões de composição/pipeline seguem nas Issues #4 e #5.
+
+```sh
+godot --headless --path game --editor --import
+godot --headless --path game --quit-after 10
+godot --headless --path game --script res://tests/foundation_smoke.gd
+godot --headless --path game --script res://tests/island_smoke.gd
+```
+
+O smoke da M1 mede a clareira e o contorno com raycasts e injeta eventos de mouse, tecla e toque no viewport. Também verifica o sinal de reset do botão. Validação visual, toque físico e aceite artístico seguem pendentes.
