@@ -15,6 +15,7 @@ var saves: SaveSession
 var view := GardenView.new()
 var viewport_box := SubViewportContainer.new()
 var split := BoxContainer.new()
+var safe_margin := MarginContainer.new()
 var sidebar := PanelContainer.new()
 var status := Label.new()
 var feedback := Label.new()
@@ -26,6 +27,7 @@ var block_button: Button
 var profile_picker := OptionButton.new()
 var reset_button: Button
 var ui_elapsed := 0.0
+var backgrounded := false
 
 
 func box_style(tint: Color, corners: int, pad: int) -> StyleBoxFlat:
@@ -50,12 +52,14 @@ func button(parent: Control, words: String, callback: Callable) -> Button:
 	var item := Button.new()
 	parent.add_child(item)
 	item.text = words
-	item.custom_minimum_size.y = 38
+	item.custom_minimum_size.y = 48
+	item.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	item.add_theme_stylebox_override("normal", box_style(Color("#e2e9da"), 8, 7))
 	item.add_theme_stylebox_override("hover", box_style(Color("#cfdec7"), 8, 7))
 	item.add_theme_stylebox_override("pressed", box_style(GREEN, 8, 7))
 	item.add_theme_color_override("font_color", INK)
 	item.add_theme_color_override("font_hover_color", INK)
+	item.add_theme_color_override("font_pressed_color", Color.WHITE)
 	item.pressed.connect(callback)
 	return item
 
@@ -67,8 +71,9 @@ func _ready() -> void:
 	background.color = PAPER
 	add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(split)
-	split.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(safe_margin)
+	safe_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	safe_margin.add_child(split)
 	split.add_theme_constant_override("separation", 0)
 	split.add_child(viewport_box)
 	viewport_box.stretch = true
@@ -86,7 +91,9 @@ func _ready() -> void:
 	sidebar.add_child(column)
 	column.add_theme_constant_override("separation", 7)
 	label(column, "MINILIFE AI", 13, MUTED)
-	label(column, "Jardim das descobertas", 22)
+	var title := label(column, "Jardim das descobertas", 20)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(status)
 	status.add_theme_color_override("font_color", GREEN)
 	column.add_child(tabs)
@@ -94,7 +101,7 @@ func _ready() -> void:
 	tabs.add_theme_stylebox_override("panel", box_style(PAPER, 0, 6))
 	for state: String in ["selected", "unselected", "hovered"]:
 		var tint := GREEN if state == "selected" else Color("#dce5d6")
-		tabs.add_theme_stylebox_override("tab_" + state, box_style(tint, 7, 7))
+		tabs.add_theme_stylebox_override("tab_" + state, box_style(tint, 7, 13))
 	tabs.add_theme_color_override("font_unselected_color", INK)
 	tabs.add_theme_color_override("font_hovered_color", INK)
 	var invites := _tab("Convites")
@@ -114,12 +121,16 @@ func _ready() -> void:
 	diagnostic.add_theme_color_override("font_color", INK)
 	label(adult, "Personalidade", 14, MUTED)
 	adult.add_child(profile_picker)
+	profile_picker.custom_minimum_size.y = 48
 	for profile: String in Model.PROFILES:
 		profile_picker.add_item(profile)
 	profile_picker.item_selected.connect(func(index: int) -> void: model.profile = profile_picker.get_item_text(index))
 	pause_button = button(adult, "Pausar", _toggle_pause)
 	block_button = button(adult, "Bloquear rota da borboleta", _toggle_route)
 	reset_button = button(adult, "Zerar preferências", _reset_preferences)
+	if OS.get_name() == "Android":
+		label(adult, "Build Android %s" % ProjectSettings.get_setting("application/config/version"), 13, MUTED)
+		get_window().size_changed.connect(_layout)
 	resized.connect(_layout)
 	_layout()
 	_update_panel()
@@ -138,11 +149,44 @@ func _tab(title: String) -> VBoxContainer:
 
 
 func _layout() -> void:
-	split.vertical = size.x < 740
-	sidebar.custom_minimum_size = Vector2(0, minf(340, size.y * 0.48)) if split.vertical else Vector2(340, 0)
+	var insets := _safe_insets()
+	for side: int in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		safe_margin.add_theme_constant_override("margin_" + ["left", "top", "right", "bottom"][side],
+			int(ceilf(insets[side])))
+	var usable := size - Vector2(insets.x + insets.z, insets.y + insets.w)
+	split.vertical = usable.x < 740 and usable.x < usable.y * 1.25
+	sidebar.custom_minimum_size = Vector2(0, minf(340, usable.y * 0.48)) if split.vertical \
+		else Vector2(clampf(usable.x * 0.44, 244, 340), 0)
+
+
+func _safe_insets() -> Vector4:
+	if OS.get_name() != "Android":
+		return Vector4.ZERO
+	var window_size := Vector2(get_window().size)
+	var area := DisplayServer.get_display_safe_area()
+	if area.size.x <= 0 or area.size.y <= 0 or window_size.x <= 0 or window_size.y <= 0:
+		return Vector4.ZERO
+	var window_position := get_window().position
+	var start := Vector2(area.position - window_position).clamp(Vector2.ZERO, window_size)
+	var end := Vector2(area.end - window_position).clamp(start, window_size)
+	var scale := size / window_size
+	var trailing := (window_size - end) * scale
+	return Vector4(start.x * scale.x, start.y * scale.y, trailing.x, trailing.y)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		backgrounded = true
+		if saves != null:
+			saves.finish()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		backgrounded = false
+		if is_node_ready():
+			_layout()
 
 
 func _world_input(event: InputEvent) -> void:
+	# Consume only mouse input, including the single click emulated from touch.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var id := view.pick(event.position)
 		if not id.is_empty():
@@ -178,6 +222,8 @@ func _reset_preferences() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if backgrounded:
+		return
 	model.step(delta)
 	view.update_pose(model, 0.0 if model.paused else delta)
 
