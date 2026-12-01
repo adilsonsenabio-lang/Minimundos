@@ -72,6 +72,7 @@ func _run() -> void:
 	_touch(1, Vector2(420.0, 280.0), true)
 	_mouse_drag(Vector2(60.0, 20.0), MOUSE_BUTTON_MASK_RIGHT)
 	_drag(1, Vector2(470.0, 290.0))
+	await _next_gesture_frame()
 	_check(camera.size < initial_size and not camera.focus.is_zero_approx(), "Pinça e pan")
 	_check(is_equal_approx(camera.yaw, touch_yaw), "Pinça e mouse concorrente não orbitam")
 	_touch(1, Vector2(470.0, 290.0), false)
@@ -86,9 +87,111 @@ func _run() -> void:
 	_check(camera.focus.is_zero_approx() and is_equal_approx(camera.size, initial_size),
 		"Botão visível restaura a câmera")
 
+	await _verify_two_finger_translation(camera, reset_button)
+	await _verify_pan_event_order(camera)
+
 	if failures == 0:
 		print("M1: terreno, colisão e câmera verificados com entrada sintética.")
 	quit(0 if failures == 0 else 1)
+
+
+func _verify_two_finger_translation(camera: IslandCamera, reset_button: Button) -> void:
+	var left := Vector2(300.0, 280.0)
+	for zoom_factor: float in [0.001, 1.0, 1000.0]:
+		for first: int in [0, 1]:
+			for separation: float in [9.0, 50.0]:
+				camera.reset_view()
+				camera.zoom(zoom_factor)
+				var before: float = camera.size
+				var right := left + Vector2(separation, 0.0)
+				var shift := Vector2(separation - 2.0, 0.0)
+				var positions: Array[Vector2] = [left, right]
+				_touch(0, left, true)
+				_touch(1, right, true)
+				_drag(first, positions[first] + shift)
+				_drag(1 - first, positions[1 - first] + shift)
+				await _next_gesture_frame()
+				_check(is_equal_approx(camera.size, before) and not camera.focus.is_zero_approx(),
+					"Pan sem zoom residual: fator %s, primeiro %d, separação %s" %
+					[zoom_factor, first, separation])
+				_touch(0, left + shift, false)
+				_touch(1, right + shift, false)
+
+	camera.reset_view()
+	camera.zoom(1000.0)
+	var at_limit: float = camera.size
+	var right := left + Vector2(50.0, 0.0)
+	_touch(0, left, true)
+	_touch(1, right, true)
+	_drag(0, left + Vector2(45.0, 0.0))
+	await _next_gesture_frame()
+	_drag(1, right + Vector2(45.0, 0.0))
+	await _next_gesture_frame()
+	_check(is_equal_approx(camera.size, at_limit), "Pan em quadros separados recupera o zoom")
+	_touch(0, left, false)
+	_touch(1, right, false)
+
+	camera.reset_view()
+	var normal_size: float = camera.size
+	_touch(0, left, true)
+	_touch(1, right, true)
+	_drag(0, left - Vector2(10.0, 0.0))
+	_drag(1, right + Vector2(10.0, 0.0))
+	await _next_gesture_frame()
+	_check(is_equal_approx(camera.size, normal_size * 50.0 / 70.0)
+		and camera.focus.is_zero_approx(), "Pinça centrada aproxima sem deslocar")
+	_drag(0, left + Vector2(5.0, 0.0))
+	reset_button.pressed.emit()
+	await _next_gesture_frame()
+	_check(is_equal_approx(camera.size, normal_size) and camera.focus.is_zero_approx(),
+		"Reset descarta o movimento pendente da pinça")
+	_drag(0, left + Vector2(10.0, 0.0))
+	current_scene.get_node("CameraInput").notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await _next_gesture_frame()
+	_drag(1, right + Vector2(50.0, 0.0))
+	await _next_gesture_frame()
+	_check(is_equal_approx(camera.size, normal_size) and camera.focus.is_zero_approx(),
+		"Perda de foco descarta o gesto pendente")
+	_mouse_drag(Vector2(30.0, 0.0), MOUSE_BUTTON_MASK_RIGHT)
+	_check(not is_equal_approx(camera.yaw, camera.initial_yaw), "Mouse volta após a perda de foco")
+
+
+func _verify_pan_event_order(camera: IslandCamera) -> void:
+	var positions: Array[Vector2] = [Vector2(300.0, 280.0), Vector2(350.0, 280.0)]
+	var shift := Vector2(45.0, 0.0)
+	var expected_focus: Vector3
+	var expected_size: float
+	for split_frames: bool in [false, true]:
+		for first: int in [0, 1]:
+			camera.reset_view()
+			var initial_size: float = camera.size
+			_touch(0, positions[0], true)
+			_touch(1, positions[1], true)
+			_drag(first, positions[first] + shift)
+			if split_frames:
+				await _next_gesture_frame()
+			_drag(1 - first, positions[1 - first] + shift)
+			await _next_gesture_frame()
+			_touch(0, positions[0] + shift, false)
+			_touch(1, positions[1] + shift, false)
+			if not split_frames and first == 0:
+				expected_focus = camera.focus
+				expected_size = camera.size
+				_check(expected_focus.length() > 0.0
+					and expected_focus.length() < camera.island_radius * 0.62,
+					"Pan de referência desloca o foco sem atingir o limite")
+				_check(is_equal_approx(expected_size, initial_size), "Pan de referência conserva zoom")
+			else:
+				_check(camera.focus.is_equal_approx(expected_focus)
+					and is_equal_approx(camera.size, expected_size),
+					"Mesmo foco e zoom: separado %s, primeiro %d (foco %s, esperado %s)" %
+					[split_frames, first, camera.focus, expected_focus])
+
+
+func _next_gesture_frame() -> void:
+	# process_frame is emitted before _process, so wait until the subsequent frame.
+	await process_frame
+	await process_frame
 
 
 func _ray(space: PhysicsDirectSpaceState3D, point: Vector3) -> Dictionary:

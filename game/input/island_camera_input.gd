@@ -6,23 +6,35 @@ const MIN_PINCH_DISTANCE: float = 8.0
 @export var camera: IslandCamera
 
 var touches: Dictionary[int, Vector2] = {}
+var pair_start_distance: float
+var pair_start_size: float
+var pair_start_center: Vector2
+var pair_start_focus: Vector3
+var pair_pending: bool = false
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		touches.clear()
+		pair_pending = false
+
+
+func _process(_delta: float) -> void:
+	_flush_pair()
+
+
+func reset_view() -> void:
+	camera.reset_view()
+	_begin_pair()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	var handled := false
 	if event.is_action_pressed(&"camera_reset"):
-		camera.reset_view()
+		reset_view()
 		handled = true
 	elif event is InputEventScreenTouch:
-		if event.pressed and not event.canceled:
-			touches[event.index] = event.position
-		else:
-			touches.erase(event.index)
+		_track_touch(event)
 		handled = true
 	elif event is InputEventScreenDrag:
 		handled = _drag_touch(event)
@@ -40,14 +52,47 @@ func _drag_touch(event: InputEventScreenDrag) -> bool:
 	if touches.size() == 1:
 		camera.orbit(event.position - previous)
 	elif touches.size() == 2:
-		var indices: Array[int] = touches.keys()
-		var other: int = indices[1] if indices[0] == event.index else indices[0]
-		var anchor: Vector2 = touches[other]
-		var old_distance := maxf(previous.distance_to(anchor), MIN_PINCH_DISTANCE)
-		var new_distance := maxf(event.position.distance_to(anchor), MIN_PINCH_DISTANCE)
-		camera.zoom(old_distance / new_distance)
-		camera.pan((event.position - previous) * 0.5)
+		pair_pending = true
 	return true
+
+
+func _track_touch(event: InputEventScreenTouch) -> void:
+	var pressed := event.pressed and not event.canceled
+	if pressed == touches.has(event.index):
+		return
+	if not event.canceled:
+		_flush_pair()
+	if pressed:
+		touches[event.index] = event.position
+	else:
+		touches.erase(event.index)
+	_begin_pair()
+
+
+func _begin_pair() -> void:
+	pair_pending = false
+	if touches.size() != 2:
+		return
+	var points: Array[Vector2] = touches.values()
+	pair_start_center = (points[0] + points[1]) * 0.5
+	pair_start_focus = camera.focus
+	pair_start_distance = _pinch_distance(points)
+	pair_start_size = camera.size
+
+
+func _pinch_distance(points: Array[Vector2]) -> float:
+	return maxf(points[0].distance_to(points[1]), MIN_PINCH_DISTANCE)
+
+
+func _flush_pair() -> void:
+	if not pair_pending:
+		return
+	pair_pending = false
+	var points: Array[Vector2] = touches.values()
+	var center := (points[0] + points[1]) * 0.5
+	# Anchor both transforms to the start of the pair, independent of intermediate frames.
+	camera.set_zoom_size(pair_start_size * pair_start_distance / _pinch_distance(points))
+	camera.pan_from(center - pair_start_center, pair_start_focus, pair_start_size)
 
 
 func _handle_mouse(event: InputEvent) -> bool:

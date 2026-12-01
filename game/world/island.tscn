@@ -57,4 +57,4 @@ grow_horizontal = 0
 focus_mode = 0
 text = "Recentralizar"
 
-[connection signal="pressed" from="Interface/ResetCamera" to="Camera3D" method="reset_view"]
+[connection signal="pressed" from="Interface/ResetCamera" to="CameraInput" method="reset_view"]
