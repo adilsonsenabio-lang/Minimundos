@@ -36,16 +36,42 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	expect(garden.view.camera.current and garden.view.stations.size() == 4, "cena 3D e câmera")
+	if DisplayServer.get_name() == "headless":
+		for dimensions: Vector2i in [Vector2i(740, 360), Vector2i(390, 844), Vector2i(320, 640)]:
+			root.content_scale_size = dimensions
+			garden.size = Vector2(dimensions)
+			await process_frame
+			await process_frame
+			var bounds := Rect2(Vector2.ZERO, Vector2(dimensions))
+			expect(garden.split.vertical == (dimensions.x < dimensions.y), "orientação sintética %s" % dimensions)
+			expect(bounds.grow(1).encloses(garden.sidebar.get_rect()) and
+				bounds.grow(1).encloses(garden.viewport_box.get_rect()), "painéis dentro da área %s" % dimensions)
+			expect(not garden.sidebar.get_rect().intersects(garden.viewport_box.get_rect()) and
+				garden.viewport_box.size.y >= 100, "jardim sem sobreposição %s" % dimensions)
+		root.content_scale_size = Vector2i(1100, 680)
+		garden.size = Vector2(1100, 680)
+		await process_frame
+		await process_frame
+	expect(garden.buttons.flores.custom_minimum_size.y >= 48, "altura do alvo de toque")
 	var point := garden.view.camera.unproject_position(garden.view.stations.bola.position + Vector3.UP * 0.5)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	click.position = garden.viewport_box.get_global_transform_with_canvas() * point
+	var touch := InputEventScreenTouch.new()
+	touch.position = click.position
+	touch.pressed = true
+	root.push_input(touch, true)
+	click.device = InputEvent.DEVICE_ID_EMULATION
 	root.push_input(click, true)
 	expect(garden.model.executor.active != null and garden.model.executor.active.id == "bola" and garden.model.invitation_id == 1,
 		"clique espacial (jardim %s, ponto %s, alvo %s)" % [garden.viewport_box.size, point, garden.view.pick(point)])
 	garden.buttons.flores.pressed.emit()
 	expect(garden.model.executor.active.id == "flores" and garden.model.preferences.weights.explorar > 0.5, "convite do painel")
+	garden.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	expect(garden.backgrounded and garden.saves.write_status() == "concluída", "pausa do app conclui gravação")
+	garden.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	expect(not garden.backgrounded and not garden.model.paused, "retomada preserva estado manual")
 	garden.pause_button.pressed.emit()
 	expect(garden.model.paused and garden.buttons.bola.disabled, "controle de pausa")
 	garden.pause_button.pressed.emit()
