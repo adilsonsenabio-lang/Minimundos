@@ -238,7 +238,7 @@ namespace MiniMundos.Launcher
                 json = reader.ReadToEnd();
             Refuses(() => Catalog.Parse(json.Replace(catalog.Approved.Sha, "not-a-sha")), "SHA inválido");
             Refuses(() => Catalog.Parse(json.Replace("refs/pull/11/head", "refs/heads/qualquer")), "referência");
-            Refuses(() => Catalog.Parse(json.Replace("\"schema\": 2", "\"schema\": 3")), "esquema");
+            Refuses(() => Catalog.Parse(json.Replace("\"schema\": 2", "\"schema\": 3")), "Esquema do manifesto inválido.");
             Refuses(() => Catalog.Parse(json.Replace("\"revision\": 2", "\"revision\": 2, \"url\": \"file:///teste\"")), "Esquema");
             store.Write("manifest.json", json.Replace("\"revision\": 2", "\"revision\": 3"));
             Assert(store.GetCatalog().Revision == 3, "usuário lê o catálogo validado sem reinstalar");
