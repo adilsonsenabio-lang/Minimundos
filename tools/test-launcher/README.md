@@ -61,3 +61,15 @@ Confira a prévia e omita informações pessoais, caminhos, dados da empresa, cr
 O marcador `[OWNER_TEST]` permite identificar a evidência no GitHub. O Head Coach consulta os relatórios no ciclo de supervisão. A avaliação não muda o estado da Issue nem autoriza merge.
 
 **Testes:** no Windows, execute `Testar Launcher.cmd` para rodar os testes do relatório com CLI simulada e as verificações originais. No Linux com Mono 6.8 foram compilados o executável WinForms e os testes em modo C# 5. `mono Tests.exe --reports` passou as verificações de formato, dados omitidos, destino, SHA, consentimento, falhas, fallback, recibo e deduplicação. A UI em Windows, o clipboard, o navegador e o envio real via CLI não foram executados nesta rodada.
+
+## Launcher V3 — MiniLife e catálogo público ou privado
+
+Atualize somente os arquivos da pasta `tools/test-launcher/` para a versão revisada. Feche o launcher e substitua os arquivos dessa pasta na instalação existente, mantendo `%LOCALAPPDATA%\MiniMundos\TestLauncher`. Abra **Abrir Launcher.cmd**. A atualização do executável é manual. O atalho recompila localmente.
+
+O seletor continua oferecendo **MiniMundos** com M0 e M1 e passa a oferecer **MiniLife AI** como alvo separado. O manifesto V2 fixa o PR #24, o SHA `851a71d` e a subpasta `prototype/minilife_ai`. Se a ponta mudar, a instalação de uma nova cópia é recusada até atualização revisada do catálogo. O save usa `saves\minilife\<SHA>\MiniMundos_MiniLife_Sandbox` sob a pasta do launcher. Cache, checkout e histórico também ficam separados por alvo. Saves existentes permanecem onde estão. O teste humano da memória ainda está pendente.
+
+O relatório do SHA MiniLife listado permite postagem consentida no PR #24. M1 mantém a Issue #10 como destino e M0 permite gravação local. Se um alvo trocar de SHA, o destino de relatório correspondente também requer atualização revisada do launcher. Nenhum outro protótipo é habilitado por esta versão.
+
+**Atualizar catálogo** consulta primeiro a URL pública fixa. Se a rede ou visibilidade impedir a leitura, tenta o endpoint fixo do GitHub CLI, com a sessão já configurada para `github.com`. Se precisar autorizar acesso, use `gh auth status` e o fluxo oficial do GitHub CLI fora do launcher. O Git continua usando a configuração de credenciais local para o fetch sem prompts. Falhas 401, 403 ou 404 são informadas sem detalhes de credenciais. O catálogo embutido V3 é usado na ausência de um cache V3 válido mais novo. A atualização só grava uma revisão válida e não degrada para uma revisão mais antiga.
+
+No Windows autorizado, execute **Testar Launcher.cmd**, abra a interface e confira M0, M1 e MiniLife. No MiniLife, altere uma preferência, feche e reabra o mesmo SHA, confira o diretório de dados isolado e revise a prévia [OWNER_TEST]. A validação autenticada com um repositório privado real ainda depende de autorização e ambiente próprios.

@@ -20,6 +20,7 @@ namespace MiniMundos.Launcher
             try
             {
                 RunReports();
+                RunCatalog();
                 if (args.Length == 0) Run();
                 return 0;
             }
@@ -109,6 +110,65 @@ namespace MiniMundos.Launcher
             public string body { get; set; }
         }
 
+        static void RunCatalog()
+        {
+            var store = new Store(Path.Combine(Root, "catalog-tests"));
+            var bundled = store.GetCatalog();
+            string json;
+            using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LauncherManifest")))
+                json = reader.ReadToEnd();
+            Assert(bundled.Sandbox != null && bundled.Approved.Sha != bundled.Sandbox.Sha
+                && bundled.Candidate.Sha != bundled.Sandbox.Sha, "M0, M1 e MiniLife no manifesto");
+            Refuses(() => Catalog.Parse(json.Replace("prototype/minilife_ai", "../minilife_ai")), "Subpasta");
+            Refuses(() => Catalog.Parse(json.Replace("refs/pull/24/head", "refs/pull/23/head")), "referência");
+            Refuses(() => Catalog.Parse(json.Replace(bundled.Sandbox.Sha, "sha-inválido")), "SHA inválido");
+            Versions.VerifyCandidateTip(bundled.Sandbox, bundled.Sandbox.Sha);
+            Refuses(() => Versions.VerifyCandidateTip(bundled.Sandbox, bundled.Approved.Sha), "SHA da candidata mudou");
+            Refuses(() => ProjectPaths.Resolve(store.Root, "../fora"), "Subpasta");
+            Refuses(() => ProjectPaths.RequirePlainPath(store.Root, Path.Combine(store.Root, "..", "fora")), "fora");
+            var sandboxPath = store.Folder("versions", "minilife", bundled.Sandbox.Sha, "prototype", "minilife_ai");
+            File.WriteAllText(Path.Combine(sandboxPath, "project.godot"), "config_version=5");
+            Refuses(() => ProjectPaths.VerifyProject(sandboxPath, true), "não corresponde");
+            File.WriteAllText(Path.Combine(sandboxPath, "project.godot"),
+                "config/use_custom_user_dir=true\nconfig/custom_user_dir_name=\"MiniMundos_MiniLife_Sandbox\"\n");
+            ProjectPaths.VerifyProject(sandboxPath, true);
+            Assert(store.Folder("saves", "minilife", bundled.Sandbox.Sha) !=
+                store.Folder("saves", "minimundos", bundled.Sandbox.Sha)
+                && store.Folder("cache", "minilife", bundled.Sandbox.Sha) !=
+                store.Folder("cache", "minilife", bundled.Approved.Sha), "separação por alvo e revisão");
+
+            Func<string> unavailable = () => { throw new System.Net.WebException("simulado"); };
+            Assert(store.RefreshCatalog(bundled, () => json, null).SameVersions(bundled), "catálogo público válido");
+            Refuses(() => store.RefreshCatalog(bundled, () => "{}", null), "Esquema");
+            Refuses(() => store.RefreshCatalog(bundled, unavailable, null), "CLI ausente");
+            foreach (int status in new[] { 401, 403, 404 })
+            {
+                var error = new Output();
+                error.Append("gh: erro (HTTP " + status + ") texto sensível omitido");
+                Refuses(() => store.RefreshCatalog(bundled, unavailable,
+                    () => new Result(1, new Output(), error)), "HTTP " + status);
+            }
+            Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(1)), "autenticação ou rede");
+            Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, new string('x', 17000))), "excessiva");
+            Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, "{}")), "Esquema");
+            string newer = json.Replace("\"revision\": 2", "\"revision\": 3");
+            var cached = store.RefreshCatalog(bundled, unavailable, () => Response(0, newer));
+            Assert(cached.Revision == 3 && store.GetCatalog().Revision == 3, "catálogo autenticado válido em cache");
+            Refuses(() => store.RefreshCatalog(cached, () => json, null), "obsoleto");
+            Assert(store.GetCatalog().Revision == 3, "cache preservado após recusar rollback");
+            var report = new OwnerReport(new TestSession("minilife", bundled.Sandbox.Sha, "4.7.2.stable.fixture", 1,
+                false, Response(0)), 2, "");
+            Assert(report.Destination.EndsWith("/pull/24") && report.Endpoint.EndsWith("/issues/24/comments")
+                && report.Text.Contains("MiniLife AI"), "destino e alvo MiniLife");
+            var sender = new ReportDelivery(store, (args, input) =>
+            {
+                if (args[0] == "api") Assert(args.Last() == report.Endpoint, "endpoint MiniLife fixo");
+                return Response(0, args.Contains("POST") ? report.Destination + "#issuecomment-31" : "");
+            });
+            Refuses(() => sender.Send(report, "https://github.com/" + OwnerReport.Repository + "/issues/10", true), "destino");
+            Assert(sender.Send(report, report.Destination, true).EndsWith("#issuecomment-31"), "recibo MiniLife");
+        }
+
         static int Child(string[] args)
         {
             if (args[0] == "--echo-args")
@@ -178,10 +238,10 @@ namespace MiniMundos.Launcher
                 json = reader.ReadToEnd();
             Refuses(() => Catalog.Parse(json.Replace(catalog.Approved.Sha, "not-a-sha")), "SHA inválido");
             Refuses(() => Catalog.Parse(json.Replace("refs/pull/11/head", "refs/heads/qualquer")), "referência");
-            Refuses(() => Catalog.Parse(json.Replace("\"schema\": 1", "\"schema\": 3")), "esquema");
-            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 1", "\"revision\": 1, \"url\": \"file:///teste\"")), "Esquema");
-            store.Write("manifest.json", json.Replace("\"revision\": 1", "\"revision\": 2"));
-            Assert(store.GetCatalog().Revision == 2, "usuário lê o catálogo validado sem reinstalar");
+            Refuses(() => Catalog.Parse(json.Replace("\"schema\": 2", "\"schema\": 3")), "esquema");
+            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 2", "\"revision\": 2, \"url\": \"file:///teste\"")), "Esquema");
+            store.Write("manifest.json", json.Replace("\"revision\": 2", "\"revision\": 3"));
+            Assert(store.GetCatalog().Revision == 3, "usuário lê o catálogo validado sem reinstalar");
 
             string[] values = { "", "pasta com espaços", @"C:\Pasta com espaços\", "com \"aspas\"", "\\\" literal", "a & b | c" };
             var probe = Native.Run(Self, Root, new[] { "--echo-args" }.Concat(values), 15, null);

@@ -118,7 +118,7 @@ namespace MiniMundos.Launcher
             candidateSha = TextAt(details, "", 16, 103, 650, 23, color: Muted);
 
             play = ActionButton("Atualizar e jogar", 30, 351, 212, async () =>
-                await Play(versions.SelectedIndex == 1 ? catalog.Candidate : catalog.Approved, false), true);
+                await Play(versions.SelectedIndex == 1 ? catalog.Candidate : SelectedGame.Primary(catalog), false), true);
             approved = ActionButton("Jogar aprovada", 254, 351, 210, async () => await Play(catalog.Approved, false));
             rollback = ActionButton("Voltar à última versão", 476, 351, 234, async () => await Play(null, true));
             refresh = ActionButton("Atualizar catálogo", 30, 405, 212, async () => await Work(async report =>
@@ -158,7 +158,16 @@ namespace MiniMundos.Launcher
         {
             int old = versions.SelectedIndex;
             versions.Items.Clear();
-            if (SelectedGame.Enabled)
+            if (SelectedGame.IsSandbox)
+            {
+                versions.Items.Add("Sandbox de teste");
+                versions.SelectedIndex = 0;
+                approvedLabel.Text = "Sandbox · " + catalog.Sandbox.Label;
+                approvedSha.Text = catalog.Sandbox.Sha;
+                candidateLabel.Text = "Aceite humano pendente";
+                candidateSha.Text = "";
+            }
+            else if (SelectedGame.Enabled)
             {
                 versions.Items.Add("Aprovada");
                 if (catalog.Candidate != null) versions.Items.Add("Candidata");
@@ -180,7 +189,8 @@ namespace MiniMundos.Launcher
         void UpdateControls()
         {
             games.Enabled = refresh.Enabled = configure.Enabled = !busy;
-            versions.Enabled = play.Enabled = approved.Enabled = rollback.Enabled = !busy && SelectedGame.Enabled;
+            versions.Enabled = play.Enabled = rollback.Enabled = !busy && SelectedGame.Enabled;
+            approved.Enabled = !busy && SelectedGame.Enabled && !SelectedGame.IsSandbox;
             progress.Visible = busy;
         }
 
@@ -247,9 +257,12 @@ namespace MiniMundos.Launcher
 
         public void CheckInterface()
         {
-            if (games.Items.Count != 5 || !play.Enabled || approvedSha.Text != catalog.Approved.Sha)
+            if (games.Items.Count != 6 || !play.Enabled || approvedSha.Text != catalog.Approved.Sha)
                 throw new LauncherError("Estado inicial da interface inválido.");
-            for (int index = 1; index < games.Items.Count; index++)
+            games.SelectedIndex = 1;
+            if (!play.Enabled || approved.Enabled || approvedSha.Text != catalog.Sandbox.Sha)
+                throw new LauncherError("Alvo MiniLife indisponível.");
+            for (int index = 2; index < games.Items.Count; index++)
             {
                 games.SelectedIndex = index;
                 if (play.Enabled || versions.Enabled) throw new LauncherError("Perfil indisponível com ação habilitada.");
@@ -340,7 +353,7 @@ namespace MiniMundos.Launcher
             var actions = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
             form.Controls.Add(actions);
             send = AddButton(actions, "Enviar relatório ao GitHub", async () => await Send());
-            copy = AddButton(actions, "Copiar e abrir Issue", CopyAndOpen);
+            copy = AddButton(actions, "Copiar e abrir destino", CopyAndOpen);
             save = AddButton(actions, "Salvar localmente", () => Guard(() =>
             {
                 ReportDelivery.Save(store, report);
@@ -397,7 +410,7 @@ namespace MiniMundos.Launcher
                 ReportDelivery.Save(store, report);
                 Clipboard.SetText(report.Text);
                 Process.Start(new ProcessStartInfo(report.Destination) { UseShellExecute = true });
-                status.Text = "Texto copiado. Cole e publique na Issue. Confira o ID antes de repetir.";
+                status.Text = "Texto copiado. Cole e publique no GitHub. Confira o ID antes de repetir.";
             });
         }
 

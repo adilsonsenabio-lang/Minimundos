@@ -17,7 +17,7 @@ namespace MiniMundos.Launcher
 
         public TestSession(string game, string sha, string engine, long seconds, bool imported, Result result)
         {
-            if (game != "minimundos" || !Catalog.ValidSha(sha) || !Regex.IsMatch(engine ?? "", @"\A4\.\d+(?:\.\d+)?\.[A-Za-z0-9.]{1,64}\z"))
+            if ((game != "minimundos" && game != "minilife") || !Catalog.ValidSha(sha) || !Regex.IsMatch(engine ?? "", @"\A4\.\d+(?:\.\d+)?\.[A-Za-z0-9.]{1,64}\z"))
                 throw new LauncherError("Metadados inválidos para o relatório.");
             Game = game; Sha = sha; Engine = engine; Seconds = seconds; Imported = imported;
             Code = result.Code; Errors = result.Out.Errors + result.Err.Errors;
@@ -28,11 +28,11 @@ namespace MiniMundos.Launcher
         public string Summary()
         {
             return string.Format(CultureInfo.InvariantCulture,
-                "Jogo: MiniMundos\nSHA: {0}\nGodot: {1}\nDuração: {2} s\nCódigo de saída: {3}\nDiagnósticos: {4}\nImportação: {5}",
+                "Alvo: {6}\nSHA: {0}\nGodot: {1}\nDuração: {2} s\nCódigo de saída: {3}\nDiagnósticos: {4}\nImportação: {5}",
                 Sha, Engine, Seconds, Code, Complete
                     ? string.Format(CultureInfo.InvariantCulture, "{0} erro(s), {1} aviso(s)", Errors, Warnings)
                     : "captura incompleta",
-                Imported ? "executada nesta sessão" : "cache reutilizado");
+                Imported ? "executada nesta sessão" : "cache reutilizado", Game == "minilife" ? "MiniLife AI" : "MiniMundos");
         }
     }
 
@@ -41,7 +41,8 @@ namespace MiniMundos.Launcher
         public const string Repository = "adilsonsenabio-lang/Minimundos";
         const string CandidateSha = "a6743ac61a07918456faa19de7632a2da4fa97c0";
         public static readonly string[] Outcomes = { "Funcionou", "Encontrei problema", "Teste parcial" };
-        public readonly string Text, Id, Destination;
+        const string SandboxSha = "851a71da164dadca5222a61f8c05870c480614a6";
+        public readonly string Text, Id, Destination, Endpoint;
 
         public OwnerReport(TestSession session, int outcome, string observation)
         {
@@ -51,12 +52,17 @@ namespace MiniMundos.Launcher
                 Regex.IsMatch(note, @"[a-z0-9]{24,}", RegexOptions.IgnoreCase))
                 throw new LauncherError("Use até 240 caracteres de texto simples, sem caminhos, links, e-mails ou identificadores.");
             Id = session.Id;
-            Destination = session.Game == "minimundos" && session.Sha == CandidateSha
-                ? "https://github.com/" + Repository + "/issues/10" : null;
+            bool sandbox = session.Game == "minilife" && session.Sha == SandboxSha;
+            bool island = session.Game == "minimundos" && session.Sha == CandidateSha;
+            if (sandbox || island)
+            {
+                Destination = "https://github.com/" + Repository + (sandbox ? "/pull/24" : "/issues/10");
+                Endpoint = "repos/" + Repository + (sandbox ? "/issues/24/comments" : "/issues/10/comments");
+            }
             Text = "[OWNER_TEST]\nRepo: " + Repository + "\n" + Marker + "\n" + session.Summary() +
                 "\nAvaliação do proprietário: " + Outcomes[outcome] +
                 (note.Length == 0 ? "" : "\nObservação: " + Regex.Replace(note, @"\s+", " ")) +
-                (Destination == null ? "\nDestino: somente local" : "\nIssue #10 · PR #11");
+                (sandbox ? "\nPR #24" : island ? "\nIssue #10 · PR #11" : "\nDestino: somente local");
         }
 
         public string Marker { get { return "ID de teste: " + Id; } }
@@ -92,8 +98,8 @@ namespace MiniMundos.Launcher
 
         public string Send(OwnerReport report, string confirmedDestination, bool consent)
         {
-            string expected = "https://github.com/" + OwnerReport.Repository + "/issues/10";
-            if (!consent || report.Destination != expected || confirmedDestination != expected)
+            string expected = report.Destination;
+            if (!consent || expected == null || confirmedDestination != expected)
                 throw new LauncherError("Envio exige confirmação do destino autorizado.");
             string receiptFile = Path.Combine(store.Folder("reports"), report.Id + ".receipt");
             string local = store.Read(receiptFile);
@@ -102,7 +108,7 @@ namespace MiniMundos.Launcher
 
             Run(new[] { "auth", "status", "--hostname", "github.com" }, null,
                 "Autenticação gh indisponível. Use a cópia manual ou salve localmente.");
-            const string endpoint = "repos/" + OwnerReport.Repository + "/issues/10/comments";
+            string endpoint = report.Endpoint;
             string lookup = ".[] | select(.body | split(\"\\n\") | index(\"" + report.Marker + "\")) | .html_url";
             string existing = Run(new[] { "api", "--hostname", "github.com", "--paginate", "--jq", lookup, endpoint },
                 null, "Não foi possível conferir duplicatas no GitHub. Tente novamente ou verifique o ID manualmente.");

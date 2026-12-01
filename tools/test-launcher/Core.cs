@@ -21,12 +21,13 @@ namespace MiniMundos.Launcher
     sealed class Catalog
     {
         public readonly int Revision;
-        public readonly Version Approved, Candidate;
-        public Catalog(int revision, Version approved, Version candidate)
+        public readonly Version Approved, Candidate, Sandbox;
+        public Catalog(int revision, Version approved, Version candidate, Version sandbox = null)
         {
             Revision = revision;
             Approved = approved;
             Candidate = candidate;
+            Sandbox = sandbox;
         }
 
         public static bool ValidSha(string sha) { return Regex.IsMatch(sha ?? "", @"\A[a-f0-9]{40}\z"); }
@@ -39,9 +40,11 @@ namespace MiniMundos.Launcher
             return fields;
         }
 
-        static Version ReadVersion(object value, string refPattern)
+        static Version ReadVersion(object value, string refPattern, string project = null)
         {
-            var fields = Fields(value, "label", "ref", "sha");
+            var fields = project == null ? Fields(value, "label", "ref", "sha") : Fields(value, "label", "ref", "sha", "project");
+            if (project != null && !Equals(fields["project"], project))
+                throw new LauncherError("Subpasta do projeto não autorizada.");
             string label = fields["label"] as string;
             string reference = fields["ref"] as string;
             string sha = fields["sha"] as string;
@@ -55,18 +58,26 @@ namespace MiniMundos.Launcher
         {
             var serializer = new JavaScriptSerializer { MaxJsonLength = 16384, RecursionLimit = 8 };
             IDictionary<string, object> fields;
-            try { fields = Fields(serializer.DeserializeObject(json), "schema", "revision", "game", "approved", "candidate"); }
+            try
+            {
+                var value = serializer.DeserializeObject(json) as IDictionary<string, object>;
+                bool modern = value != null && value.ContainsKey("schema") && Equals(value["schema"], 2);
+                fields = modern ? Fields(value, "schema", "revision", "game", "approved", "candidate", "sandbox")
+                    : Fields(value, "schema", "revision", "game", "approved", "candidate");
+                if ((!modern && !Equals(fields["schema"], 1)) || !(fields["revision"] is int) ||
+                    (int)fields["revision"] < 1 || !Equals(fields["game"], "minimundos"))
+                    throw new LauncherError("Versão do esquema ou jogo inválido no manifesto.");
+                return new Catalog((int)fields["revision"], ReadVersion(fields["approved"], @"\Arefs/heads/main\z"),
+                    fields["candidate"] == null ? null : ReadVersion(fields["candidate"], @"\Arefs/pull/[1-9][0-9]{0,8}/head\z"),
+                    modern ? ReadVersion(fields["sandbox"], @"\Arefs/pull/24/head\z", "prototype/minilife_ai") : null);
+            }
             catch (ArgumentException) { throw new LauncherError("JSON inválido no manifesto."); }
-            if (!Equals(fields["schema"], 1) || !(fields["revision"] is int) ||
-                (int)fields["revision"] < 1 || !Equals(fields["game"], "minimundos"))
-                throw new LauncherError("Versão do esquema ou jogo inválido no manifesto.");
-            return new Catalog((int)fields["revision"], ReadVersion(fields["approved"], @"\Arefs/heads/main\z"),
-                fields["candidate"] == null ? null : ReadVersion(fields["candidate"], @"\Arefs/pull/[1-9][0-9]{0,8}/head\z"));
+            catch (InvalidOperationException) { throw new LauncherError("JSON inválido no manifesto."); }
         }
 
         public bool SameVersions(Catalog other)
         {
-            return SameVersion(Approved, other.Approved) && SameVersion(Candidate, other.Candidate);
+            return SameVersion(Approved, other.Approved) && SameVersion(Candidate, other.Candidate) && SameVersion(Sandbox, other.Sandbox);
         }
 
         static bool SameVersion(Version a, Version b)
@@ -81,6 +92,8 @@ namespace MiniMundos.Launcher
         public readonly string Name, Id, Repository, Project;
         public readonly IGameAdapter Adapter;
         public bool Enabled { get { return Adapter != null; } }
+        public bool IsSandbox { get { return Id == "minilife"; } }
+        public Version Primary(Catalog catalog) { return IsSandbox ? catalog.Sandbox : catalog.Approved; }
 
         public GameProfile(string name, string id = null, string repository = null, string project = null, IGameAdapter adapter = null)
         {
@@ -94,6 +107,8 @@ namespace MiniMundos.Launcher
 
         public static readonly GameProfile[] All = {
             new GameProfile("MiniMundos", "minimundos", "https://github.com/adilsonsenabio-lang/Minimundos.git", "game", new GodotAdapter()),
+            new GameProfile("MiniLife AI", "minilife", "https://github.com/adilsonsenabio-lang/Minimundos.git",
+                "prototype/minilife_ai", new GodotAdapter()),
             new GameProfile("meu-pequeno-pet"), new GameProfile("slimepet-liz"),
             new GameProfile("Princesas"), new GameProfile("pequenas-princesas-play")
         };
@@ -191,7 +206,7 @@ namespace MiniMundos.Launcher
     sealed class Output
     {
         public int Lines, Errors, Warnings;
-        public bool Incomplete;
+        public bool Incomplete, Truncated;
         public readonly StringBuilder Text = new StringBuilder();
         public readonly HashSet<string> Sources = new HashSet<string>();
         public readonly HashSet<string> DiagnosticLines = new HashSet<string>();
@@ -199,7 +214,8 @@ namespace MiniMundos.Launcher
         {
             if (line.Trim().Length == 0) return;
             Lines++;
-            if (Text.Length + line.Length < 16384) Text.AppendLine(line);
+            if (Text.Length + line.Length + Environment.NewLine.Length <= 16384) Text.AppendLine(line);
+            else Truncated = true;
             var severity = Regex.Match(line, @"^\s*(SCRIPT ERROR|ERROR|WARNING):", RegexOptions.IgnoreCase);
             if (severity.Success)
             {
@@ -237,11 +253,14 @@ namespace MiniMundos.Launcher
         {
             string godot = Native.Find(store.Read("godot.txt"), "godot4.exe", "godot.exe");
             if (godot == null) throw new LauncherError("Godot ausente. Use Selecionar Godot para indicar um executável existente.");
-            if (!File.Exists(Path.Combine(project, "project.godot"))) throw new LauncherError("Arquivo project.godot ausente.");
+            ProjectPaths.VerifyProject(project, game.IsSandbox);
             status("Verificando o executável Godot…");
             var cache = store.Folder("cache", game.Id, version.Sha);
+            var saves = store.Folder("saves", game.Id, version.Sha);
+            if (game.IsSandbox)
+                ProjectPaths.RequirePlainPath(saves, Path.Combine(saves, "MiniMundos_MiniLife_Sandbox"));
             var environment = new Dictionary<string, string> {
-                { "APPDATA", store.Folder("saves", game.Id, version.Sha) }, { "LOCALAPPDATA", cache }
+                { "APPDATA", saves }, { "LOCALAPPDATA", cache }
             };
             var probe = Native.Run(godot, store.Root, new[] { "--version" }, 10, environment);
             string engineVersion = probe.Out.Text.ToString().Trim();
@@ -301,7 +320,12 @@ namespace MiniMundos.Launcher
             }
             folder.Delete();
         }
-        public string Folder(params string[] parts) { return Directory.CreateDirectory(Path.Combine(Root, Path.Combine(parts))).FullName; }
+        public string Folder(params string[] parts)
+        {
+            string folder = Path.Combine(Root, Path.Combine(parts));
+            ProjectPaths.RequirePlainPath(Root, folder);
+            return Directory.CreateDirectory(folder).FullName;
+        }
         public string Read(string name)
         {
             string file = Path.Combine(Root, name);
@@ -368,44 +392,83 @@ namespace MiniMundos.Launcher
             {
                 var bundled = Catalog.Parse(reader.ReadToEnd());
                 string local = Read("manifest.json");
-                if (local == null) return bundled;
-                var cached = Catalog.Parse(local);
-                return cached.Revision > bundled.Revision ? cached : bundled;
+                if (local == null || Encoding.UTF8.GetByteCount(local) > 16384) return bundled;
+                try
+                {
+                    var cached = Catalog.Parse(local);
+                    return cached.Sandbox != null && cached.Revision > bundled.Revision ? cached : bundled;
+                }
+                catch (LauncherError) { return bundled; }
             }
         }
 
         public Catalog RefreshCatalog(Catalog current)
         {
-            try
-            {
-                var request = (HttpWebRequest)WebRequest.Create(CatalogUrl);
-                request.AllowAutoRedirect = false;
-                request.Timeout = request.ReadWriteTimeout = 20000;
-                using (var response = (HttpWebResponse)request.GetResponse())
-                using (var reader = new StreamReader(response.GetResponseStream(), new UTF8Encoding(false, true)))
-                {
-                    var chars = new char[16385];
-                    int count = reader.ReadBlock(chars, 0, chars.Length);
-                    if (response.StatusCode != HttpStatusCode.OK || count == chars.Length)
-                        throw new LauncherError("Resposta de catálogo inesperada.");
-                    string json = new string(chars, 0, count);
-                    var next = Catalog.Parse(json);
-                    if (next.Revision < current.Revision || (next.Revision == current.Revision && !next.SameVersions(current)))
-                        throw new LauncherError("Revisão obsoleta ou reutilizada.");
-                    if (next.Revision > current.Revision) Write("manifest.json", json);
-                    return next;
-                }
-            }
-            catch (WebException) { throw CatalogUnavailable(); }
-            catch (LauncherError) { throw CatalogUnavailable(); }
-            catch (IOException) { throw CatalogUnavailable(); }
-            catch (DecoderFallbackException) { throw CatalogUnavailable(); }
-            catch (InvalidOperationException) { throw CatalogUnavailable(); }
+            string cli = Native.Find(null, "gh.exe");
+            return RefreshCatalog(current, FetchPublicCatalog, cli == null ? (Func<Result>)null :
+                () => Native.Run(cli, Root, new[] { "api", "--hostname", "github.com", "--header",
+                    "Accept: application/vnd.github.raw+json",
+                    "repos/adilsonsenabio-lang/Minimundos/contents/tools/test-launcher/manifest.json?ref=main" },
+                    25, new Dictionary<string, string> {
+                        { "GH_PROMPT_DISABLED", "1" }, { "GH_DEBUG", null }, { "GH_NO_UPDATE_NOTIFIER", "1" }
+                    }));
         }
 
-        static LauncherError CatalogUnavailable()
+        static string FetchPublicCatalog()
         {
-            return new LauncherError("Não foi possível atualizar o catálogo do GitHub. O catálogo em uso foi preservado.");
+            var request = (HttpWebRequest)WebRequest.Create(CatalogUrl);
+            request.AllowAutoRedirect = false;
+            request.Timeout = request.ReadWriteTimeout = 20000;
+            using (var response = (HttpWebResponse)request.GetResponse())
+            using (var reader = new StreamReader(response.GetResponseStream(), new UTF8Encoding(false, true)))
+            {
+                var chars = new char[16385];
+                int count = reader.ReadBlock(chars, 0, chars.Length);
+                if (response.StatusCode != HttpStatusCode.OK || count == chars.Length)
+                    throw new LauncherError("Resposta de catálogo inesperada.");
+                return new string(chars, 0, count);
+            }
+        }
+
+        public Catalog RefreshCatalog(Catalog current, Func<string> publicRead, Func<Result> authenticatedRead)
+        {
+            string json;
+            try { json = publicRead(); }
+            catch (WebException)
+            {
+                if (authenticatedRead == null)
+                    throw new LauncherError("Catálogo público indisponível e GitHub CLI ausente. Catálogo local preservado.");
+                Result response;
+                try { response = authenticatedRead(); }
+                catch (IOException) { throw PrivateCatalogUnavailable(); }
+                catch (System.ComponentModel.Win32Exception) { throw PrivateCatalogUnavailable(); }
+                catch (LauncherError) { throw PrivateCatalogUnavailable(); }
+                if (response.Code != 0)
+                {
+                    var code = Regex.Match(response.Err.Text.ToString(), @"HTTP (401|403|404)\b");
+                    string reason = code.Success ? "HTTP " + code.Groups[1].Value : "autenticação ou rede indisponível";
+                    throw new LauncherError("Catálogo GitHub: " + reason + ". Confira o acesso no gh. Catálogo local preservado.");
+                }
+                if (response.Out.Truncated || response.Out.Incomplete)
+                    throw new LauncherError("Resposta autenticada incompleta ou excessiva. Catálogo local preservado.");
+                json = response.Out.Text.ToString();
+            }
+            catch (IOException) { throw new LauncherError("Leitura do catálogo falhou. Catálogo local preservado."); }
+            catch (DecoderFallbackException) { throw new LauncherError("Codificação de catálogo inválida. Catálogo local preservado."); }
+
+            if (json == null || Encoding.UTF8.GetByteCount(json) > 16384)
+                throw new LauncherError("Resposta de catálogo excessiva. Catálogo local preservado.");
+            var next = Catalog.Parse(json);
+            if (next.Sandbox == null || next.Revision < current.Revision ||
+                (next.Revision == current.Revision && !next.SameVersions(current)))
+                throw new LauncherError("Catálogo obsoleto, incompatível ou com revisão reutilizada.");
+            if (next.Revision > current.Revision) Write("manifest.json", json);
+            return next;
+        }
+
+        static LauncherError PrivateCatalogUnavailable()
+        {
+            return new LauncherError("Não foi possível consultar o catálogo autenticado. Catálogo local preservado.");
         }
 
         public string[] History(GameProfile game)
@@ -436,6 +499,52 @@ namespace MiniMundos.Launcher
         }
     }
 
+    static class ProjectPaths
+    {
+        public static string Resolve(string root, string relative)
+        {
+            if (relative != "game" && relative != "prototype/minilife_ai")
+                throw new LauncherError("Subpasta do projeto não autorizada.");
+            string project = Path.Combine(root, relative);
+            RequirePlainPath(root, Path.Combine(project, "project.godot"));
+            RequirePlainPath(root, Path.Combine(project, ".godot"));
+            return project;
+        }
+
+        public static void RequirePlainPath(string root, string path)
+        {
+            string basePath = Path.GetFullPath(root);
+            string full = Path.GetFullPath(path);
+            string prefix = basePath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (full != basePath && !full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                throw new LauncherError("Caminho fora da cópia de teste.");
+            for (string item = full; ; item = Path.GetDirectoryName(item))
+            {
+                try
+                {
+                    if ((File.GetAttributes(item) & FileAttributes.ReparsePoint) != 0)
+                        throw new LauncherError("Link ou ponto de redirecionamento na cópia de teste.");
+                }
+                catch (FileNotFoundException) { }
+                catch (DirectoryNotFoundException) { }
+                if (string.Equals(item, basePath, StringComparison.OrdinalIgnoreCase)) break;
+            }
+        }
+
+        public static void VerifyProject(string project, bool sandbox)
+        {
+            string file = Path.Combine(project, "project.godot");
+            if (!File.Exists(file)) throw new LauncherError("Arquivo project.godot ausente.");
+            if (sandbox)
+            {
+                string settings = File.ReadAllText(file);
+                if (!Regex.IsMatch(settings, "(?m)^config/use_custom_user_dir=true\r?$") ||
+                    !Regex.IsMatch(settings, "(?m)^config/custom_user_dir_name=\"MiniMundos_MiniLife_Sandbox\"\r?$"))
+                    throw new LauncherError("Diretório de save do sandbox não corresponde ao alvo autorizado.");
+            }
+        }
+    }
+
     sealed class Versions
     {
         readonly Store store;
@@ -460,10 +569,17 @@ namespace MiniMundos.Launcher
             return result;
         }
 
+        internal static void VerifyCandidateTip(Version version, string tip)
+        {
+            if (tip != version.Sha)
+                throw new LauncherError("O SHA da candidata mudou no GitHub. Aguarde um manifesto autorizado.");
+        }
+
         public string Get(Version version, bool install)
         {
             string versions = store.Folder("versions", game.Id);
             string checkout = Path.Combine(versions, version.Sha);
+            ProjectPaths.RequirePlainPath(store.Root, checkout);
             if (!Directory.Exists(checkout))
             {
                 if (!install) throw new LauncherError("A versão anterior não está no cache.");
@@ -478,8 +594,8 @@ namespace MiniMundos.Launcher
                     string tip = Git(stage, "leitura do SHA", "rev-parse", "--verify", "FETCH_HEAD^{commit}").Out.Text.ToString().Trim();
                     if (version.Ref == "refs/heads/main")
                         Git(stage, "verificação do SHA aprovado em main", "merge-base", "--is-ancestor", version.Sha, tip);
-                    else if (tip != version.Sha)
-                        throw new LauncherError("O SHA da candidata mudou no GitHub. Aguarde um manifesto autorizado.");
+                    else
+                        VerifyCandidateTip(version, tip);
                     Git(stage, "extração da versão", "checkout", "--quiet", "--detach", version.Sha);
                     Verify(stage, version.Sha);
                     Directory.Move(stage, checkout);
@@ -494,6 +610,7 @@ namespace MiniMundos.Launcher
 
         string Verify(string checkout, string expected)
         {
+            ProjectPaths.RequirePlainPath(checkout, Path.Combine(checkout, ".git"));
             if (!Directory.Exists(Path.Combine(checkout, ".git"))) throw new LauncherError("Cópia de teste incompleta.");
             string actual = Git(checkout, "verificação da cópia", "rev-parse", "--verify", "HEAD^{commit}").Out.Text.ToString().Trim();
             if (actual != expected) throw new LauncherError("A cópia de teste tem um SHA diferente da versão autorizada.");
@@ -502,8 +619,8 @@ namespace MiniMundos.Launcher
             if (changes.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
             var tracked = Git(checkout, "verificação dos arquivos versionados", "diff", "--name-only", "HEAD", "--");
             if (tracked.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
-            string project = Path.Combine(checkout, game.Project);
-            if (!Directory.Exists(project)) throw new LauncherError("Pasta do projeto ausente na versão selecionada.");
+            string project = ProjectPaths.Resolve(checkout, game.Project);
+            ProjectPaths.VerifyProject(project, game.IsSandbox);
             return project;
         }
     }
