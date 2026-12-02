@@ -48,6 +48,10 @@ Get-Content -LiteralPath $log -Encoding UTF8
 
 `--smoke-window` baixa os SHAs do catálogo embarcado para uma área temporária, abre cada versão por 180 quadros e verifica o rollback. Use `--smoke-godot` com os mesmos argumentos para executar por 10 quadros em modo headless. Cada teste deve terminar com código 0. Os modos de teste usam pastas com espaços e descartam seus dados temporários ao término. O log indicado no comando fica disponível para auditoria.
 
+## Companhia no Windows
+
+Selecione **MiniMundos** e clique em **Abrir como companhia**. O botão usa apenas a candidata autorizada do PR #50, mesmo se **Aprovada** estiver selecionada para a abertura normal. Abre Acácia e Favo em uma janela de 480 × 270 por cima dos outros apps, com limite de 30 FPS. Pode mover a janela pelo título e fechar com **X**. Não exige comando manual, não troca a versão do jogo normal nem registra a sessão no histórico de versões. O botão fica indisponível se o catálogo não incluir essa candidata. A abertura normal continua em **Atualizar e jogar**; Android não faz parte deste modo.
+
 ## Relatório de sessão — Launcher V2
 
 Ao fechar o Godot depois de iniciar uma sessão pelo launcher, confira o resumo técnico e escolha **Funcionou**, **Encontrei problema** ou **Teste parcial**. A saída técnica inclui SHA, versão do Godot, duração, código de saída, diagnósticos reconhecidos do motor e uso ou renovação do cache de importação. Se a captura estiver incompleta, as contagens ficam indisponíveis. O resumo não conclui se o jogo funcionou para o proprietário.
