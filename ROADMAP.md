@@ -13,10 +13,10 @@ Aprovado pelo proprietário. Godot 4.x é a engine escolhida. O Game Design V1.0
 | M7 | Criador de mascotes | Aparência, espécies e personalidade próprias, integração com a simulação |
 | M8 | Expansão do mundo vivo | Necessidades, memória, preferências, decoração, clima e acontecimentos |
 | M9 | Presets e coleções | Novos biomas, objetos, personagens, progressão acolhedora e coleções |
-| M10 | Polimento e distribuição | Testes físicos, qualidade gráfica, Android; iPad e desktop/Steam conforme viabilidade |
+| M10 | Polimento e distribuição | Validação no Windows, qualidade gráfica e avaliação de distribuição; Android em pausa |
 
 ## First Life — marco de validação após M5
 Uma princesa e um cachorro vivem juntos em um mini mundo circular; exploram, percebem, iniciam brincadeiras, interagem com objetos e descansam sem depender de comandos. A criança pode participar por toque. Demonstrar variação de comportamento, estabilidade e qualidade artística. Criadores completos vêm depois na implementação, mas continuam sendo a primeira experiência na versão final do jogo.
 
 ## Critérios transversais
-Chibi TriPoly 3D estilizado, geometria triangular útil, sem microtriângulos artificiais. Qualidade visual e geométrica prioritárias; medir desempenho em vez de impor contagem arbitrária de polígonos. Mobile-first, com possibilidade de priorizar notebook/tablet se hardware limitar a experiência. Sem mecânicas punitivas ou pressão por tempo de jogo. Cada marco tem testes verificáveis, PR e aprovação; não fazer merge automático.
+Chibi TriPoly 3D estilizado, geometria triangular útil, sem microtriângulos artificiais. Qualidade visual e geométrica prioritárias; medir desempenho em vez de impor contagem arbitrária de polígonos. Windows primeiro; modo opcional de companhia em janela compacta e comercialização em avaliação, sem mudar os marcos ou autorizar implementação. Sem mecânicas punitivas ou pressão por tempo de jogo. Cada marco tem testes verificáveis, PR e aprovação; não fazer merge automático.
