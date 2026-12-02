@@ -151,11 +151,11 @@ namespace MiniMundos.Launcher
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(1)), "autenticação ou rede");
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, new string('x', 17000))), "excessiva");
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, "{}")), "Esquema");
-            string newer = json.Replace("\"revision\": 2", "\"revision\": 3");
+            string newer = json.Replace("\"revision\": 3", "\"revision\": 4");
             var cached = store.RefreshCatalog(bundled, unavailable, () => Response(0, newer));
-            Assert(cached.Revision == 3 && store.GetCatalog().Revision == 3, "catálogo autenticado válido em cache");
+            Assert(cached.Revision == 4 && store.GetCatalog().Revision == 4, "catálogo autenticado válido em cache");
             Refuses(() => store.RefreshCatalog(cached, () => json, null), "obsoleto");
-            Assert(store.GetCatalog().Revision == 3, "cache preservado após recusar rollback");
+            Assert(store.GetCatalog().Revision == 4, "cache preservado após recusar rollback");
             var report = new OwnerReport(new TestSession("minilife", bundled.Sandbox.Sha, "4.7.2.stable.fixture", 1,
                 false, Response(0)), 2, "");
             Assert(report.Destination.EndsWith("/pull/24") && report.Endpoint.EndsWith("/issues/24/comments")
@@ -237,11 +237,11 @@ namespace MiniMundos.Launcher
             using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LauncherManifest")))
                 json = reader.ReadToEnd();
             Refuses(() => Catalog.Parse(json.Replace(catalog.Approved.Sha, "not-a-sha")), "SHA inválido");
-            Refuses(() => Catalog.Parse(json.Replace("refs/pull/11/head", "refs/heads/qualquer")), "referência");
+            Refuses(() => Catalog.Parse(json.Replace("refs/pull/50/head", "refs/heads/qualquer")), "referência");
             Refuses(() => Catalog.Parse(json.Replace("\"schema\": 2", "\"schema\": 3")), "Esquema do manifesto inválido.");
-            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 2", "\"revision\": 2, \"url\": \"file:///teste\"")), "Esquema");
-            store.Write("manifest.json", json.Replace("\"revision\": 2", "\"revision\": 3"));
-            Assert(store.GetCatalog().Revision == 3, "usuário lê o catálogo validado sem reinstalar");
+            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 3", "\"revision\": 3, \"url\": \"file:///teste\"")), "Esquema");
+            store.Write("manifest.json", json.Replace("\"revision\": 3", "\"revision\": 4"));
+            Assert(store.GetCatalog().Revision == 4, "usuário lê o catálogo validado sem reinstalar");
 
             string[] values = { "", "pasta com espaços", @"C:\Pasta com espaços\", "com \"aspas\"", "\\\" literal", "a & b | c" };
             var probe = Native.Run(Self, Root, new[] { "--echo-args" }.Concat(values), 15, null);

@@ -278,6 +278,7 @@ namespace MiniMundos.Launcher
                 imported = true;
             }
             var args = new List<string> { "--path", project };
+            if (!game.IsSandbox && version.Sha == "6771b21e0e815d40d93b84696d3f6fb424cfbd46") args.Add("res://pilot/social/social.tscn");
             if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
             if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
             status("Em execução · " + version.Sha);

@@ -3,14 +3,14 @@
 Abra [Abrir Launcher.cmd](Abrir%20Launcher.cmd) com dois cliques. Mantenha os arquivos deste diretório juntos. O arquivo compila e abre a interface WinForms com o .NET Framework 4.8 do Windows. O launcher requer Git no PATH e um Godot 4.x existente. O piloto foi testado com o Godot 4.7.2. A compilação é local e temporária.
 
 1. Se o Godot estiver com um nome fora do PATH, clique em **Selecionar Godot** e escolha o executável. O caminho fica salvo neste computador.
-2. Use **Jogar aprovada** para abrir a M0. Para testar a M1 do PR #11, selecione **Candidata** e clique em **Atualizar e jogar**. A interface mostra os SHAs do catálogo e o SHA em execução.
+2. Use **Jogar aprovada** para abrir a M0. Para testar o laboratório social do PR #50, selecione **Candidata** e clique em **Atualizar e jogar**. A interface mostra os SHAs do catálogo e o SHA em execução.
 3. A primeira abertura de cada SHA baixa o projeto e prepara os recursos. As próximas sessões reutilizam a cópia e os recursos. Uma troca de executável para outra versão do Godot pode exigir nova preparação.
 4. Após duas versões diferentes concluírem sessões sem erros, **Voltar à última versão** abre o SHA anterior a partir do cache, com os saves próprios daquele SHA.
 5. **Abrir logs** mostra a pasta com `launcher.log`. Ela contém etapas, SHAs, códigos de saída e diagnóstico filtrado por stdout/stderr. O launcher registra a versão do motor, severidades, contagens e origens `res://` reconhecidas para evitar guardar caminhos pessoais, conteúdo dos saves ou credenciais.
 
 ## Versões e catálogo
 
-O manifesto embarcado inclui M0 aprovada (`8c7372e948f4945fef9c3c011e421dbcd6cf9fec`) e M1 candidata (`a6743ac61a07918456faa19de7632a2da4fa97c0`). A autorização da candidata cobre teste desktop do proprietário. [Revisão do Head Coach](https://github.com/adilsonsenabio-lang/Minimundos/pull/11#issuecomment-7279531445)
+Na revisão 2, o manifesto incluía M0 aprovada (`8c7372e948f4945fef9c3c011e421dbcd6cf9fec`) e M1 candidata (`a6743ac61a07918456faa19de7632a2da4fa97c0`). A autorização da candidata cobre teste desktop do proprietário. [Revisão do Head Coach](https://github.com/adilsonsenabio-lang/Minimundos/pull/11#issuecomment-7279531445)
 
 **Atualizar catálogo** consulta o `manifest.json` da branch `main` deste repositório por HTTPS. Enquanto o arquivo estiver somente na branch de revisão, a consulta pode retornar indisponível e o catálogo embarcado continua em uso. Para autorizar uma nova versão, registre o SHA e a decisão no GitHub e revise a alteração do manifesto em PR com incremento de `revision`. Use `candidate: null` para omitir a candidata.
 
@@ -64,9 +64,9 @@ O marcador `[OWNER_TEST]` permite identificar a evidência no GitHub. O Head Coa
 
 ## Launcher V3 — MiniLife e catálogo público ou privado
 
-Atualize somente os arquivos da pasta `tools/test-launcher/` para a versão revisada. Feche o launcher e substitua os arquivos dessa pasta na instalação existente, mantendo `%LOCALAPPDATA%\MiniMundos\TestLauncher`. Abra **Abrir Launcher.cmd**. A atualização do executável é manual. O atalho recompila localmente.
+Atualize somente os arquivos da pasta `tools/test-launcher/` para a versão revisada. Feche o launcher e substitua os arquivos dessa pasta na instalação existente, mantendo `%LOCALAPPDATA%\MiniMundos\TestLauncher`. Abra **Abrir Launcher.cmd**. Selecione MiniMundos e Candidata, confira o SHA 6771b21e0e815d40d93b84696d3f6fb424cfbd46 e clique em **Atualizar e jogar** para abrir diretamente a cena social. O atalho recompila localmente.
 
-O seletor continua oferecendo **MiniMundos** com M0 e M1 e passa a oferecer **MiniLife AI** como alvo separado. O manifesto V2 fixa o PR #24, o SHA `851a71d` e a subpasta `prototype/minilife_ai`. Se a ponta mudar, a instalação de uma nova cópia é recusada até atualização revisada do catálogo. O save usa `saves\minilife\<SHA>\MiniMundos_MiniLife_Sandbox` sob a pasta do launcher. Cache, checkout e histórico também ficam separados por alvo. Saves existentes permanecem onde estão. O teste humano da memória ainda está pendente.
+O seletor continua oferecendo **MiniMundos** com M0 e a candidata e passa a oferecer **MiniLife AI** como alvo separado. O manifesto V2 fixa o PR #24, o SHA `851a71d` e a subpasta `prototype/minilife_ai`. Se a ponta mudar, a instalação de uma nova cópia é recusada até atualização revisada do catálogo. O save usa `saves\minilife\<SHA>\MiniMundos_MiniLife_Sandbox` sob a pasta do launcher. Cache, checkout e histórico também ficam separados por alvo. Saves existentes permanecem onde estão. O teste humano da memória ainda está pendente.
 
 O relatório do SHA MiniLife listado permite postagem consentida no PR #24. M1 mantém a Issue #10 como destino e M0 permite gravação local. Se um alvo trocar de SHA, o destino de relatório correspondente também requer atualização revisada do launcher. Nenhum outro protótipo é habilitado por esta versão.
 
