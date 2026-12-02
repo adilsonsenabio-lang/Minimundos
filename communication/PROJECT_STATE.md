@@ -19,3 +19,7 @@ Issue #1. A branch `codex/issue-1` entrega o projeto 3D em `game/`, a auditoria 
 
 ## Estado vigente — aceite M0 e autorização M1 (30/11/2026)
 Proprietário confirmou 7/7 testes desktop (importação, F5, renderização, iluminação/sombras, redimensionamento, 2 minutos de estabilidade e ausência de erros); captura mostrou Godot 4.7.2 com cena Foundation e zero erros/avisos. PR #3 mesclado no SHA 8c7372e948f4945fef9c3c011e421dbcd6cf9fec. M1 autorizada explicitamente; iniciar infraestrutura de ilha e câmera sem antecipar arte final. #4/#5 continuam preparações Work independentes; #6 auditoria MiniLife autorizada, #7 bloqueada até revisão e liberação. PNG, exportação, testes mobile e comparação de renderizadores pendentes. M2–M10 não autorizadas. Esta atualização prevalece sobre estados históricos.
+
+## Issue #44 — laboratório da dupla em revisão
+
+Branch codex/issue-44 sobre codex/issue-42. Cena F6 em game/pilot/lab/lab.tscn. Testes lab_smoke e pilot_smoke passaram no Windows com Godot 4.7.2 headless. Pausa simulada no desktop; validação física pendente. Instruções OWNER_TEST em game/pilot/lab/README.md.
