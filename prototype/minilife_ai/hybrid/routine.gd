@@ -18,6 +18,49 @@ static func facts(model: Model) -> Dictionary:
 		"preferences": model.preferences.weights.duplicate()}
 
 
+static func local_facts(model: Model) -> Dictionary:
+	var data := facts(model)
+	var eligible: Array[String] = []
+	var categories := {}
+	var ages := {}
+	for target: String in CATEGORIES:
+		if target in data.eligible:
+			eligible.append(target)
+			categories[target] = CATEGORIES[target]
+			if model.memory.ages.has(target):
+				ages[target] = model.memory.ages[target]
+	return {"schema": 1, "eligible": eligible, "categories": categories,
+		"needs": {"brincar": data.needs.brincar, "explorar": data.needs.explorar,
+			"descansar": data.needs.descansar},
+		"preferences": {"brincar": data.preferences.brincar, "explorar": data.preferences.explorar,
+			"descansar": data.preferences.descansar}, "recent_completion_ages": ages}
+
+
+static func output_schema(eligible: Array) -> Dictionary:
+	return {
+		"type": "object", "additionalProperties": false,
+		"required": ["schema", "target", "reason", "boost", "ttl"],
+		"properties": {
+			"schema": {"type": "integer", "enum": [1]},
+			"target": {"type": "string", "enum": eligible},
+			"reason": {"type": "string", "enum": REASONS},
+			"boost": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.05},
+			"ttl": {"type": "integer", "minimum": 1, "maximum": 120},
+		},
+	}
+
+
+static func matches_local_facts(proposal: Dictionary, data: Dictionary) -> bool:
+	var target: String = proposal.target
+	if target not in data.eligible:
+		return false
+	if proposal.reason == "preferencia":
+		return data.preferences[CATEGORIES[target]] > Model.NEUTRAL[CATEGORIES[target]]
+	if proposal.reason == "variedade":
+		return data.recent_completion_ages.get(target, 1) > 0
+	return true
+
+
 static func parse(payload: String) -> Dictionary:
 	if payload.to_utf8_buffer().size() > MAX_BYTES:
 		return {}

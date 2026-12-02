@@ -6,12 +6,14 @@ const Fake := preload("res://hybrid/fake_provider.gd")
 const ReflectionMemory := preload("res://hybrid/reflection_memory.gd")
 const Scorer := preload("res://ai/utility_scorer.gd")
 const Routine := preload("res://hybrid/routine.gd")
+const Ollama := preload("res://hybrid/ollama_provider.gd")
 
 var model := Model.new()
 var memory := ReflectionMemory.new()
 var local := Fake.new()
 var online := Fake.new()
-var router := Router.new(model, local, online)
+var ollama := Ollama.new(self)
+var router := Router.new(model, local, online, ollama)
 var diagnostics := Label.new()
 var saved: Dictionary
 var native_preview := Scorer.new(1)
@@ -32,7 +34,7 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	layout.add_child(title)
 	var modes := OptionButton.new()
-	for label: String in ["Nativa", "Local simulado", "Online simulado"]:
+	for label: String in ["Nativa", "Local simulado", "Online simulado", "Ollama local · qwen3:1.7b"]:
 		modes.add_item(label)
 	layout.add_child(modes)
 	modes.item_selected.connect(_mode)
@@ -62,7 +64,8 @@ func _add_button(layout: Control, caption: String, handler: Callable) -> void:
 
 func _mode(index: int) -> void:
 	router.cancel()
-	router.local_enabled = index != 0
+	router.local_enabled = index == 1 or index == 2
+	router.ollama_enabled = index == 3
 	router.online_enabled = index == 2
 	router.online_authorized = index == 2
 	router.online_first = index == 2
@@ -121,6 +124,8 @@ func _refresh() -> void:
 		"Última prévia guardada: " + stored,
 		"Consultas online simuladas: %d/3 · latência simulada: %.2f s · custo real: zero" %
 			[router.online_calls, router.simulated_latency],
+		"Ollama local · latência da última consulta: " +
+			("%.2f s" % router.real_latency if router.real_latency >= 0.0 else "—"),
 		"Ações nativas concluídas: %d" % model.completed,
 		"Preferências nativas: " + str(model.preferences.weights), notice,
 		"A prévia é isolada. A simulação nativa continua responsável pelo jardim.",
