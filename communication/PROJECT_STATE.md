@@ -1,4 +1,11 @@
 # Estado compartilhado
+
+## Prioridade vigente de plataforma — 02/12/2026
+
+- **Windows é a plataforma prioritária** para desenvolvimento e validação. **Android está em pausa**: novos APKs e testes Android ficam fora da fila até nova decisão do proprietário. As menções a mobile abaixo são histórico, não instruções vigentes de execução. Preservar as entregas e evidências anteriores.
+- O modo opcional de companhia virtual em janela compacta e a possibilidade de comercialização no Windows estão em avaliação. Isso não autoriza implementar o modo, escolher loja, publicar ou assumir custos. Os marcos e aceites já autorizados permanecem como estão.
+- Continuidade: consultar o [diário #27](https://github.com/adilsonsenabio-lang/Minimundos/issues/27) para decisões e backups verificados. O laboratório social Acácia/Favo já tem aceite funcional Windows 10/10 no [PR #50](https://github.com/adilsonsenabio-lang/Minimundos/pull/50#issuecomment-7356417016); não repetir esse teste.
+
 2026-11-29: repositório Minimundos criado pelo proprietário e documentação inicial registrada. V0.4 preservada no pacote local; ainda não importada ao GitHub. Não há jogo jogável nem deploy confirmado no repositório. Não houve auditoria nova nem teste físico. Próximo passo: importar protótipo e referência e acionar Codex para M0. Registrar Issue/PR, SHA, resultados e pendências.
 
 ## Atualização — importação parcial
