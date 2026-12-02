@@ -19,7 +19,10 @@ func _ready() -> void:
 func start_walk() -> void:
 	var angle := rng.randf_range(-PI, PI)
 	var radius: float = sqrt(rng.randf()) * (float(terrain.radius) * terrain.clearing_ratio - 1.0)
-	target = Vector3(cos(angle), 0, sin(angle)) * radius
+	walk_to(Vector3(cos(angle), 0, sin(angle)) * radius)
+
+func walk_to(destination: Vector3) -> void:
+	target = destination
 	state = &"walk"
 	remaining = horizontal_offset().length() / walk_speed() + 1.5
 	visual.play(state, cadence)
@@ -38,10 +41,7 @@ func _physics_process(delta: float) -> void:
 		if remaining <= 0.0 or is_on_wall():
 			start_walk()
 		elif offset.length() < 0.10:
-			previous_rest = not previous_rest
-			state = &"rest" if previous_rest else &"idle"
-			remaining = rng.randf_range(2.0, 3.6)
-			visual.play(state)
+			arrived()
 		else:
 			motion = offset.normalized() * walk_speed()
 			visual.rotation.y = rotate_toward(visual.rotation.y, atan2(motion.x, motion.z), 6.0 * delta)
@@ -51,3 +51,9 @@ func _physics_process(delta: float) -> void:
 	velocity.z = motion.z
 	velocity.y = minf(velocity.y, 0.0) - 9.8 * delta
 	move_and_slide()
+
+func arrived() -> void:
+	previous_rest = not previous_rest
+	state = &"rest" if previous_rest else &"idle"
+	remaining = rng.randf_range(2.0, 3.6)
+	visual.play(state)

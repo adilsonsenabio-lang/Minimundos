@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/pilot.tscn" id="pilot"]
+[ext_resource type="Script" path="res://pilot/lab/life_actor.gd" id="actor"]
+[ext_resource type="Script" path="res://pilot/lab/diagnostic.gd" id="diagnostic"]
+[ext_resource type="Script" path="res://pilot/lab/lifecycle.gd" id="life"]
+
+[node name="Lab" instance=ExtResource("pilot")]
+script = ExtResource("life")
+
+[node name="Acacia" parent="." index="1"]
+script = ExtResource("actor")
+
+[node name="Favo" parent="." index="2"]
+script = ExtResource("actor")
+
+[node name="Diagnostics" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="Diagnostics"]
+offset_left = 12.0
+offset_top = 12.0
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+script = ExtResource("diagnostic")
