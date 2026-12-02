@@ -1,0 +1,497 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+
+namespace MiniMundos.Launcher
+{
+    sealed class Version
+    {
+        public readonly string Label, Ref, Sha;
+        public Version(string label, string reference, string sha) { Label = label; Ref = reference; Sha = sha; }
+    }
+
+    sealed class Catalog
+    {
+        public readonly int Revision;
+        public readonly Version Approved, Candidate;
+        public Catalog(int revision, Version approved, Version candidate)
+        {
+            Revision = revision;
+            Approved = approved;
+            Candidate = candidate;
+        }
+
+        public static bool ValidSha(string sha) { return Regex.IsMatch(sha ?? "", @"\A[a-f0-9]{40}\z"); }
+
+        static IDictionary<string, object> Fields(object value, params string[] keys)
+        {
+            var fields = value as IDictionary<string, object>;
+            if (fields == null || fields.Count != keys.Length || keys.Any(key => !fields.ContainsKey(key)))
+                throw new LauncherError("Esquema do manifesto inválido.");
+            return fields;
+        }
+
+        static Version ReadVersion(object value, string refPattern)
+        {
+            var fields = Fields(value, "label", "ref", "sha");
+            string label = fields["label"] as string;
+            string reference = fields["ref"] as string;
+            string sha = fields["sha"] as string;
+            if (!Regex.IsMatch(label ?? "", @"\A[^\p{C}]{1,70}\z") ||
+                !Regex.IsMatch(reference ?? "", refPattern) || !ValidSha(sha))
+                throw new LauncherError("Rótulo, referência ou SHA inválido no manifesto.");
+            return new Version(label, reference, sha);
+        }
+
+        public static Catalog Parse(string json)
+        {
+            var serializer = new JavaScriptSerializer { MaxJsonLength = 16384, RecursionLimit = 8 };
+            IDictionary<string, object> fields;
+            try { fields = Fields(serializer.DeserializeObject(json), "schema", "revision", "game", "approved", "candidate"); }
+            catch (ArgumentException) { throw new LauncherError("JSON inválido no manifesto."); }
+            if (!Equals(fields["schema"], 1) || !(fields["revision"] is int) ||
+                (int)fields["revision"] < 1 || !Equals(fields["game"], "minimundos"))
+                throw new LauncherError("Versão do esquema ou jogo inválido no manifesto.");
+            return new Catalog((int)fields["revision"], ReadVersion(fields["approved"], @"\Arefs/heads/main\z"),
+                fields["candidate"] == null ? null : ReadVersion(fields["candidate"], @"\Arefs/pull/[1-9][0-9]{0,8}/head\z"));
+        }
+
+        public bool SameVersions(Catalog other)
+        {
+            return SameVersion(Approved, other.Approved) && SameVersion(Candidate, other.Candidate);
+        }
+
+        static bool SameVersion(Version a, Version b)
+        {
+            if (a == null || b == null) return a == b;
+            return a.Sha == b.Sha && a.Ref == b.Ref && a.Label == b.Label;
+        }
+    }
+
+    sealed class GameProfile
+    {
+        public readonly string Name, Id, Repository, Project;
+        public readonly IGameAdapter Adapter;
+        public bool Enabled { get { return Adapter != null; } }
+
+        public GameProfile(string name, string id = null, string repository = null, string project = null, IGameAdapter adapter = null)
+        {
+            Name = name;
+            Id = id;
+            Repository = repository;
+            Project = project;
+            Adapter = adapter;
+        }
+        public override string ToString() { return Name + (Enabled ? "" : " (indisponível)"); }
+
+        public static readonly GameProfile[] All = {
+            new GameProfile("MiniMundos", "minimundos", "https://github.com/adilsonsenabio-lang/Minimundos.git", "game", new GodotAdapter()),
+            new GameProfile("meu-pequeno-pet"), new GameProfile("slimepet-liz"),
+            new GameProfile("Princesas"), new GameProfile("pequenas-princesas-play")
+        };
+    }
+
+    sealed class LauncherError : Exception
+    {
+        public LauncherError(string message) : base(message) { }
+    }
+
+    static class Native
+    {
+        public static string Arguments(IEnumerable<string> values)
+        {
+            return string.Join(" ", values.Select(value => "\"" +
+                Regex.Replace(value, "(\\\\*)\"|(\\\\+)$", match => match.Groups[1].Success
+                    ? match.Groups[1].Value + match.Groups[1].Value + "\\\""
+                    : match.Value + match.Value) + "\""));
+        }
+
+        public static string Find(string configured, params string[] names)
+        {
+            if (Path.IsPathRooted(configured ?? "") && Path.GetExtension(configured).Equals(".exe", StringComparison.OrdinalIgnoreCase) &&
+                File.Exists(configured)) return configured;
+            foreach (string folder in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+            {
+                string directory = folder.Trim().Trim('"');
+                if (!Path.IsPathRooted(directory)) continue;
+                foreach (string name in names)
+                {
+                    string path = Path.Combine(directory, name);
+                    if (File.Exists(path)) return path;
+                }
+            }
+            return null;
+        }
+
+        public static Result Run(string exe, string folder, IEnumerable<string> args, int timeout,
+            IDictionary<string, string> environment, Action<Process> started = null)
+        {
+            var info = new ProcessStartInfo(exe, Arguments(args)) {
+                WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
+            };
+            if (environment != null)
+                foreach (var item in environment)
+                {
+                    if (item.Value == null) info.EnvironmentVariables.Remove(item.Key);
+                    else info.EnvironmentVariables[item.Key] = item.Value;
+                }
+            using (var process = Process.Start(info))
+            {
+                var output = Capture(process.StandardOutput);
+                var error = Capture(process.StandardError);
+                if (started != null)
+                {
+                    try { started(process); }
+                    catch
+                    {
+                        if (!process.HasExited) process.Kill();
+                        process.WaitForExit();
+                        throw;
+                    }
+                }
+                if (timeout > 0 && !process.WaitForExit(timeout * 1000))
+                {
+                    if (!process.HasExited) process.Kill();
+                    process.WaitForExit();
+                    throw new LauncherError("Tempo limite do processo excedido.");
+                }
+                process.WaitForExit();
+                return new Result(process.ExitCode, output.GetAwaiter().GetResult(), error.GetAwaiter().GetResult());
+            }
+        }
+
+        static async Task<Output> Capture(StreamReader reader)
+        {
+            var output = new Output();
+            try
+            {
+                string line;
+                while ((line = await reader.ReadLineAsync().ConfigureAwait(false)) != null) output.Append(line);
+            }
+            catch (IOException) { output.Incomplete = true; }
+            return output;
+        }
+    }
+
+    sealed class Output
+    {
+        public int Lines, Errors;
+        public bool Incomplete;
+        public readonly StringBuilder Text = new StringBuilder();
+        public readonly HashSet<string> Sources = new HashSet<string>();
+        public readonly HashSet<string> DiagnosticLines = new HashSet<string>();
+        public void Append(string line)
+        {
+            if (line.Trim().Length == 0) return;
+            Lines++;
+            if (Text.Length + line.Length < 16384) Text.AppendLine(line);
+            var severity = Regex.Match(line, @"^\s*(SCRIPT ERROR|ERROR|WARNING):", RegexOptions.IgnoreCase);
+            if (severity.Success)
+            {
+                if (!severity.Groups[1].Value.Equals("WARNING", StringComparison.OrdinalIgnoreCase)) Errors++;
+                DiagnosticLines.Add(severity.Groups[1].Value.ToUpperInvariant() + ": mensagem omitida");
+            }
+            var banner = Regex.Match(line, @"\AGodot Engine v[0-9A-Za-z.]+(?=\s|\z)");
+            if (banner.Success && DiagnosticLines.Count < 32) DiagnosticLines.Add(banner.Value);
+            var match = Regex.Match(line, @"^\s*(?:at:\s*)?\w+\s*\((res://[a-zA-Z0-9_./-]+:\d+)\)\s*$");
+            if (match.Success && Sources.Count < 32) Sources.Add(match.Groups[1].Value);
+        }
+    }
+
+    sealed class Result
+    {
+        public readonly int Code;
+        public readonly Output Out, Err;
+        public Result(int code, Output output, Output error) { Code = code; Out = output; Err = error; }
+    }
+
+    enum RunMode { Normal, HeadlessSmoke, WindowSmoke }
+
+    interface IGameAdapter
+    {
+        string CacheFolder { get; }
+        void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode);
+    }
+
+    sealed class GodotAdapter : IGameAdapter
+    {
+        public string CacheFolder { get { return ".godot"; } }
+
+        public void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode)
+        {
+            string godot = Native.Find(store.Read("godot.txt"), "godot4.exe", "godot.exe");
+            if (godot == null) throw new LauncherError("Godot ausente. Use Selecionar Godot para indicar um executável existente.");
+            if (!File.Exists(Path.Combine(project, "project.godot"))) throw new LauncherError("Arquivo project.godot ausente.");
+            status("Verificando o executável Godot…");
+            var cache = store.Folder("cache", game.Id, version.Sha);
+            var environment = new Dictionary<string, string> {
+                { "APPDATA", store.Folder("saves", game.Id, version.Sha) }, { "LOCALAPPDATA", cache }
+            };
+            var probe = Native.Run(godot, store.Root, new[] { "--version" }, 10, environment);
+            string engineVersion = probe.Out.Text.ToString().Trim();
+            if (probe.Code != 0 || !Regex.IsMatch(engineVersion, @"\A4\.\d+(?:\.\d+)?\.[\w.]+\z"))
+                throw new LauncherError("Selecione um executável Godot 4.x.");
+            string marker = Path.Combine(cache, "imported.txt");
+            if (!Directory.Exists(Path.Combine(project, CacheFolder)) || store.Read(marker) != engineVersion)
+            {
+                status("Preparando recursos do Godot para esta versão…");
+                var import = Native.Run(godot, project, new[] { "--headless", "--path", project, "--editor", "--import" },
+                    180, environment, store.MarkEngine);
+                store.VerifyEngine("Importação", version.Sha, import);
+                store.Write(marker, engineVersion);
+            }
+            var args = new List<string> { "--path", project };
+            if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
+            if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
+            status("Em execução · " + version.Sha);
+            store.Log("Início da sessão Godot | SHA " + version.Sha);
+            store.VerifyEngine("Sessão", version.Sha, Native.Run(godot, project, args, mode == RunMode.Normal ? 0 : 90, environment, store.MarkEngine));
+        }
+    }
+
+    sealed class Store
+    {
+        const string CatalogUrl = "https://raw.githubusercontent.com/adilsonsenabio-lang/Minimundos/main/tools/test-launcher/manifest.json";
+        public readonly string Root;
+
+        public Store(string root) { Root = root; Folder("logs"); }
+        public static string ExtendedPath(string path)
+        {
+            if (path.StartsWith(@"\\?\", StringComparison.Ordinal)) return path;
+            string full = Path.GetFullPath(path);
+            return full.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + full.Substring(2) : @"\\?\" + full;
+        }
+
+        public static void DeleteTemporaryTree(string path)
+        {
+            var folder = new DirectoryInfo(ExtendedPath(path));
+            if (!folder.Exists) return;
+            if ((folder.Attributes & FileAttributes.ReparsePoint) == 0)
+            {
+                foreach (var file in folder.GetFiles())
+                {
+                    if ((file.Attributes & (FileAttributes.ReadOnly | FileAttributes.ReparsePoint)) == FileAttributes.ReadOnly)
+                        file.Attributes &= ~FileAttributes.ReadOnly;
+                    file.Delete();
+                }
+                foreach (var child in folder.GetDirectories()) DeleteTemporaryTree(child.FullName);
+            }
+            folder.Delete();
+        }
+        public string Folder(params string[] parts) { return Directory.CreateDirectory(Path.Combine(Root, Path.Combine(parts))).FullName; }
+        public string Read(string name)
+        {
+            string file = Path.Combine(Root, name);
+            return File.Exists(file) ? File.ReadAllText(file) : null;
+        }
+        public void Write(string name, string text)
+        {
+            string path = Path.Combine(Root, name);
+            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(temp, text);
+                if (File.Exists(path)) File.Replace(temp, path, null);
+                else File.Move(temp, path);
+            }
+            finally { File.Delete(temp); }
+        }
+        public FileStream Lock() { return new FileStream(Path.Combine(Root, "launcher.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        public void Log(string message)
+        {
+            File.AppendAllText(Path.Combine(Root, "logs", "launcher.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + message + Environment.NewLine);
+        }
+        public void VerifyEngine(string stage, string sha, Result result)
+        {
+            int errors = result.Out.Errors + result.Err.Errors;
+            Log(string.Format("{0} {1} | código {2} | stdout: {3} linhas | stderr: {4} linhas | erros Godot: {5}",
+                stage, sha, result.Code, result.Out.Lines, result.Err.Lines, errors));
+            LogOutput("stdout", result.Out);
+            LogOutput("stderr", result.Err);
+            if (result.Code != 0 || errors != 0 || result.Out.Incomplete || result.Err.Incomplete)
+                throw new LauncherError(stage + " do Godot encerrou com erros. Consulte os logs.");
+        }
+
+        void LogOutput(string stream, Output output)
+        {
+            foreach (string line in output.DiagnosticLines) Log("  " + stream + " | " + line);
+            foreach (string source in output.Sources) Log("  " + stream + " | origem Godot: " + source);
+        }
+
+        public void MarkEngine(Process process)
+        {
+            if (!process.HasExited) Write("engine.txt", process.Id + ":" + process.StartTime.ToUniversalTime().Ticks);
+        }
+
+        void EnsureEngineClosed()
+        {
+            var marker = (Read("engine.txt") ?? "").Split(':');
+            int pid;
+            long ticks;
+            if (marker.Length != 2 || !int.TryParse(marker[0], out pid) || !long.TryParse(marker[1], out ticks)) return;
+            try
+            {
+                using (var process = Process.GetProcessById(pid))
+                    if (!process.HasExited && process.StartTime.ToUniversalTime().Ticks == ticks)
+                        throw new LauncherError("Uma sessão Godot do launcher ainda está aberta. Feche-a antes de continuar.");
+            }
+            catch (ArgumentException) { }
+            catch (InvalidOperationException) { }
+        }
+
+        public Catalog GetCatalog()
+        {
+            using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LauncherManifest")))
+            {
+                var bundled = Catalog.Parse(reader.ReadToEnd());
+                string local = Read("manifest.json");
+                if (local == null) return bundled;
+                var cached = Catalog.Parse(local);
+                return cached.Revision > bundled.Revision ? cached : bundled;
+            }
+        }
+
+        public Catalog RefreshCatalog(Catalog current)
+        {
+            try
+            {
+                var request = (HttpWebRequest)WebRequest.Create(CatalogUrl);
+                request.AllowAutoRedirect = false;
+                request.Timeout = request.ReadWriteTimeout = 20000;
+                using (var response = (HttpWebResponse)request.GetResponse())
+                using (var reader = new StreamReader(response.GetResponseStream(), new UTF8Encoding(false, true)))
+                {
+                    var chars = new char[16385];
+                    int count = reader.ReadBlock(chars, 0, chars.Length);
+                    if (response.StatusCode != HttpStatusCode.OK || count == chars.Length)
+                        throw new LauncherError("Resposta de catálogo inesperada.");
+                    string json = new string(chars, 0, count);
+                    var next = Catalog.Parse(json);
+                    if (next.Revision < current.Revision || (next.Revision == current.Revision && !next.SameVersions(current)))
+                        throw new LauncherError("Revisão obsoleta ou reutilizada.");
+                    if (next.Revision > current.Revision) Write("manifest.json", json);
+                    return next;
+                }
+            }
+            catch (WebException) { throw CatalogUnavailable(); }
+            catch (LauncherError) { throw CatalogUnavailable(); }
+            catch (IOException) { throw CatalogUnavailable(); }
+            catch (DecoderFallbackException) { throw CatalogUnavailable(); }
+            catch (InvalidOperationException) { throw CatalogUnavailable(); }
+        }
+
+        static LauncherError CatalogUnavailable()
+        {
+            return new LauncherError("Não foi possível atualizar o catálogo do GitHub. O catálogo em uso foi preservado.");
+        }
+
+        public string[] History(GameProfile game)
+        {
+            return (Read(game.Id + "-history.txt") ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        public string Play(GameProfile game, Version version, bool rollback, Action<string> status, RunMode mode = RunMode.Normal)
+        {
+            EnsureEngineClosed();
+            var history = History(game);
+            if (rollback)
+            {
+                if (history.Length < 2 || !Catalog.ValidSha(history[1]))
+                    throw new LauncherError("A versão anterior ficará disponível após jogar duas versões com sucesso.");
+                version = new Version(null, null, history[1]);
+            }
+            if (!game.Enabled || version == null || !Catalog.ValidSha(version.Sha))
+                throw new LauncherError("Versão indisponível.");
+            string git = Native.Find(null, "git.exe");
+            if (git == null) throw new LauncherError("Git ausente no PATH. Configure o Git existente e reabra o launcher.");
+            status("Verificando a cópia de teste… Se necessário, baixando do GitHub.");
+            string project = new Versions(this, git, game).Get(version, !rollback);
+            game.Adapter.Play(this, game, version, project, status, mode);
+            if (history.FirstOrDefault() != version.Sha)
+                Write(game.Id + "-history.txt", version.Sha + "\n" + history.FirstOrDefault());
+            return version.Sha;
+        }
+    }
+
+    sealed class Versions
+    {
+        readonly Store store;
+        readonly string git;
+        readonly GameProfile game;
+        public Versions(Store store, string git, GameProfile game) { this.store = store; this.git = git; this.game = game; }
+
+        Result Git(string folder, string step, params string[] args)
+        {
+            var options = new[] { "-c", "http.sslVerify=true", "-c", "http.followRedirects=false",
+                "-c", "http." + game.Repository + ".sslVerify=true", "-c", "http." + game.Repository + ".followRedirects=false",
+                "-c", "core.autocrlf=false", "-c", "core.symlinks=false", "-c", "core.hooksPath=" + Path.Combine(store.Root, "hooks-disabled") };
+            var environment = new Dictionary<string, string> {
+                { "GIT_TERMINAL_PROMPT", "0" }, { "GCM_INTERACTIVE", "never" }, { "GIT_SSL_NO_VERIFY", null },
+                { "GIT_ALLOW_PROTOCOL", "https" }, { "GIT_TRACE", "0" }, { "GIT_TRACE_CURL", "0" },
+                { "GIT_DIR", null }, { "GIT_WORK_TREE", null }, { "GIT_COMMON_DIR", null }, { "GIT_INDEX_FILE", null },
+                { "GIT_OBJECT_DIRECTORY", null }, { "GIT_ALTERNATE_OBJECT_DIRECTORIES", null },
+                { "GIT_CONFIG_COUNT", null }, { "GIT_CONFIG_PARAMETERS", null }, { "GIT_NAMESPACE", null }
+            };
+            var result = Native.Run(git, folder, options.Concat(args), 120, environment);
+            if (result.Code != 0) throw new LauncherError(string.Format("Git: {0} falhou (código {1}).", step, result.Code));
+            return result;
+        }
+
+        public string Get(Version version, bool install)
+        {
+            string versions = store.Folder("versions", game.Id);
+            string checkout = Path.Combine(versions, version.Sha);
+            if (!Directory.Exists(checkout))
+            {
+                if (!install) throw new LauncherError("A versão anterior não está no cache.");
+                string stage = Path.Combine(versions, "pending-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(stage);
+                try
+                {
+                    Git(stage, "preparação da cópia", "init", "--quiet", "--template=");
+                    string remote = Git(stage, "verificação da origem", "ls-remote", "--get-url", game.Repository).Out.Text.ToString().Trim();
+                    if (remote != game.Repository) throw new LauncherError("A configuração local do Git redireciona o repositório autorizado.");
+                    Git(stage, "download do GitHub", "fetch", "--quiet", "--no-tags", game.Repository, version.Ref);
+                    string tip = Git(stage, "leitura do SHA", "rev-parse", "--verify", "FETCH_HEAD^{commit}").Out.Text.ToString().Trim();
+                    if (version.Ref == "refs/heads/main")
+                        Git(stage, "verificação do SHA aprovado em main", "merge-base", "--is-ancestor", version.Sha, tip);
+                    else if (tip != version.Sha)
+                        throw new LauncherError("O SHA da candidata mudou no GitHub. Aguarde um manifesto autorizado.");
+                    Git(stage, "extração da versão", "checkout", "--quiet", "--detach", version.Sha);
+                    Verify(stage, version.Sha);
+                    Directory.Move(stage, checkout);
+                }
+                finally
+                {
+                    Store.DeleteTemporaryTree(stage);
+                }
+            }
+            return Verify(checkout, version.Sha);
+        }
+
+        string Verify(string checkout, string expected)
+        {
+            if (!Directory.Exists(Path.Combine(checkout, ".git"))) throw new LauncherError("Cópia de teste incompleta.");
+            string actual = Git(checkout, "verificação da cópia", "rev-parse", "--verify", "HEAD^{commit}").Out.Text.ToString().Trim();
+            if (actual != expected) throw new LauncherError("A cópia de teste tem um SHA diferente da versão autorizada.");
+            var changes = Git(checkout, "verificação de alterações locais", "status", "--porcelain", "--untracked-files=all", "--ignored",
+                "--", ".", ":(exclude)" + game.Project + "/" + game.Adapter.CacheFolder);
+            if (changes.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
+            var tracked = Git(checkout, "verificação dos arquivos versionados", "diff", "--name-only", "HEAD", "--");
+            if (tracked.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
+            string project = Path.Combine(checkout, game.Project);
+            if (!Directory.Exists(project)) throw new LauncherError("Pasta do projeto ausente na versão selecionada.");
+            return project;
+        }
+    }
+}
