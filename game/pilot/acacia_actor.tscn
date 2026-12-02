@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/Acacia.glb" id="model"]
+[ext_resource type="Script" path="res://pilot/actor.gd" id="actor"]
+[ext_resource type="Script" path="res://pilot/visual.gd" id="visual"]
+
+[sub_resource type="CylinderShape3D" id="body"]
+radius = 0.62
+height = 2.036
+
+[node name="Acacia" type="CharacterBody3D"]
+script = ExtResource("actor")
+actor_id = &"princess"
+stride = 0.85
+cadence = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.018, 0)
+shape = SubResource("body")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+model = ExtResource("model")
