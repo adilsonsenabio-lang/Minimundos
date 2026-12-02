@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "revision": 1,
+  "schema": 2,
+  "revision": 3,
   "game": "minimundos",
   "approved": {
     "label": "M0 · Fundação",
@@ -8,8 +8,14 @@
     "sha": "8c7372e948f4945fef9c3c011e421dbcd6cf9fec"
   },
   "candidate": {
-    "label": "M1 · Ilha e câmera (PR #11)",
-    "ref": "refs/pull/11/head",
-    "sha": "a6743ac61a07918456faa19de7632a2da4fa97c0"
+    "label": "Laboratório social (PR #50)",
+    "ref": "refs/pull/50/head",
+    "sha": "6771b21e0e815d40d93b84696d3f6fb424cfbd46"
+  },
+  "sandbox": {
+    "label": "MiniLife AI · Jardim das Descobertas (PR #24)",
+    "ref": "refs/pull/24/head",
+    "project": "prototype/minilife_ai",
+    "sha": "851a71da164dadca5222a61f8c05870c480614a6"
   }
 }
