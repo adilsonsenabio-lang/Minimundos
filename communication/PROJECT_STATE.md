@@ -23,3 +23,7 @@ Proprietário confirmou 7/7 testes desktop (importação, F5, renderização, il
 ## Issue #44 — laboratório da dupla em revisão
 
 Branch codex/issue-44 sobre codex/issue-42. Cena F6 em game/pilot/lab/lab.tscn. Testes lab_smoke e pilot_smoke passaram no Windows com Godot 4.7.2 headless. Pausa simulada no desktop; validação física pendente. Instruções OWNER_TEST em game/pilot/lab/README.md.
+
+## Issue #46 — Interação Social V1 em revisão
+
+Cena independente em game/pilot/social/social.tscn. Roteiro F6 em game/pilot/social/README.md. social_smoke, lab_smoke e pilot_smoke passaram no Godot 4.7.2 headless no Windows. Toques e ciclo de pausa simulados no desktop. Android físico pendente.

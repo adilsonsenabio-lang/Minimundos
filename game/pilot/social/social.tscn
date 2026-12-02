@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/lab/lab.tscn" id="lab"]
+[ext_resource type="Script" path="res://pilot/social/social.gd" id="social"]
+[ext_resource type="Script" path="res://pilot/social/social_actor.gd" id="actor"]
+[ext_resource type="Script" path="res://pilot/social/status.gd" id="status"]
+[ext_resource type="Script" path="res://pilot/social/tap.gd" id="tap"]
+
+[node name="Social" instance=ExtResource("lab")]
+script = ExtResource("social")
+
+[node name="Acacia" parent="." index="1"]
+script = ExtResource("actor")
+
+[node name="Favo" parent="." index="2"]
+script = ExtResource("actor")
+company = 0.74
+
+[node name="Status" parent="Diagnostics" index="0"]
+script = ExtResource("status")
+
+[node name="Tap" type="Node" parent="."]
+script = ExtResource("tap")
+
+[node name="Feedback" type="Label3D" parent="."]
+visible = false
+billboard = 1
+text = "♫"
+font_size = 64
+modulate = Color(1, 0.87, 0.38, 1)
+
+[connection signal="tapped" from="Tap" to="." method="queue_tap"]
