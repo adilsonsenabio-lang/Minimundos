@@ -21,6 +21,7 @@ namespace MiniMundos.Launcher
             {
                 RunReports();
                 RunCatalog();
+                RunCompanion();
                 if (args.Length == 0) Run();
                 return 0;
             }
@@ -30,6 +31,33 @@ namespace MiniMundos.Launcher
                 Environment.SetEnvironmentVariable("PATH", originalPath);
                 if (Path.DirectorySeparatorChar == '/') Directory.Delete(Root, true);
                 else Store.DeleteTemporaryTree(Root);
+            }
+        }
+
+        static void RunCompanion()
+        {
+            using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LauncherManifest")))
+            {
+                var catalog = Catalog.Parse(reader.ReadToEnd());
+                var mini = GameProfile.All[0];
+                var sandbox = GameProfile.All[1];
+                var social = catalog.Candidate;
+                const string project = "C:/Pasta com espaços/game";
+                const string scene = "res://pilot/social/social.tscn";
+                var expected = new[] { "--path", project, "--windowed", "--always-on-top", "--resolution",
+                    "480x270", "--max-fps", "30", scene };
+                Assert(GodotAdapter.CanCompanion(mini, social), "companhia habilitada para candidata social fixa");
+                Assert(GodotAdapter.SessionArguments(mini, social, project, RunMode.Companion).SequenceEqual(expected),
+                    "modo companhia usa a cena e os quatro parâmetros da prévia Windows");
+                Assert(GodotAdapter.SessionArguments(mini, social, project, RunMode.Normal).SequenceEqual(
+                    new[] { "--path", project, scene }), "modo normal não herda parâmetros de companhia");
+                Assert(GodotAdapter.SessionArguments(mini, catalog.Approved, project, RunMode.Normal).SequenceEqual(
+                    new[] { "--path", project }), "M0 mantém a cena de entrada do projeto");
+                Refuses(() => GodotAdapter.SessionArguments(sandbox, social, project, RunMode.Companion), "indisponível");
+                Refuses(() => GodotAdapter.SessionArguments(mini, catalog.Approved, project, RunMode.Companion), "indisponível");
+                Refuses(() => GodotAdapter.SessionArguments(mini, new Version(social.Label, "refs/pull/51/head", social.Sha),
+                    project, RunMode.Companion), "indisponível");
+                Assert(!GodotAdapter.CanCompanion(mini, null), "companhia indisponível sem candidata");
             }
         }
 
