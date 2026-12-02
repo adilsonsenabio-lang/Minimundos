@@ -6,10 +6,10 @@
 
 [sub_resource type="Environment" id="Environment_island"]
 background_mode = 1
-background_color = Color(0.55, 0.74, 0.82, 1)
+background_color = Color(0.72, 0.84, 0.86, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.87, 0.92, 1, 1)
-ambient_light_energy = 0.65
+ambient_light_energy = 0.48
 
 [sub_resource type="StandardMaterial3D" id="Material_terrain"]
 vertex_color_use_as_albedo = true
@@ -21,9 +21,9 @@ roughness = 1.0
 environment = SubResource("Environment_island")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -32, 0)
-light_color = Color(1, 0.94, 0.81, 1)
-light_energy = 0.9
+rotation_degrees = Vector3(-42, -38, 0)
+light_color = Color(1, 0.96, 0.90, 1)
+light_energy = 0.57
 shadow_enabled = true
 
 [node name="Terrain" type="MeshInstance3D" parent="."]
@@ -38,6 +38,8 @@ terrain_material = SubResource("Material_terrain")
 projection = 1
 current = true
 script = ExtResource("2_camera")
+initial_pitch_degrees = 33.0
+initial_view_ratio = 2.24
 
 [node name="CameraInput" type="Node" parent="." node_paths=PackedStringArray("camera")]
 script = ExtResource("3_input")
