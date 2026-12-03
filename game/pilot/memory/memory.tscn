@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/social/social.tscn" id="social"]
+[ext_resource type="Script" path="res://pilot/memory/lab.gd" id="memory"]
+[ext_resource type="Script" path="res://pilot/memory/actor.gd" id="actor"]
+[ext_resource type="Script" path="res://pilot/memory/status.gd" id="status"]
+
+[node name="MemoryLab" instance=ExtResource("social")]
+script = ExtResource("memory")
+
+[node name="Acacia" parent="." index="1"]
+script = ExtResource("actor")
+
+[node name="Favo" parent="." index="2"]
+script = ExtResource("actor")
+
+[node name="Status" parent="Diagnostics" index="0"]
+script = ExtResource("status")

@@ -27,3 +27,7 @@ Branch codex/issue-44 sobre codex/issue-42. Cena F6 em game/pilot/lab/lab.tscn. 
 ## Issue #46 — Interação Social V1 em revisão
 
 Cena independente em game/pilot/social/social.tscn. Roteiro F6 em game/pilot/social/README.md. social_smoke, lab_smoke e pilot_smoke passaram no Godot 4.7.2 headless no Windows. Toques e ciclo de pausa simulados no desktop. Android físico pendente.
+
+## Issue #55 — memória individual da dupla
+
+Cena F6 em `game/pilot/memory/memory.tscn` sobre a base #50. As 11 fixtures do contrato #56 passaram no Windows com Godot 4.7.2 headless. O escritor confirmou a geração 74 ao sair. Outro processo restaurou a sequência 72, os dois perfis e a espera de 21,233333 s, rejeitou a sequência anterior e avançou para 73. O roteiro humano está em [OWNER_TEST](../game/pilot/memory/OWNER_TEST.md). Aceite pelo proprietário pendente.

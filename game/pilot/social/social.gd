@@ -28,10 +28,7 @@ func _physics_process(delta: float) -> void:
 	match phase:
 		&"livre":
 			if cooldown == 0.0 and nearby():
-				var best: Actor
-				for actor in actors:
-					if actor.available() and actor.company >= 0.72 and (best == null or actor.company > best.company):
-						best = actor
+				var best := select_initiator()
 				if best:
 					invite(best, false)
 		&"convite":
@@ -58,6 +55,13 @@ func _physics_process(delta: float) -> void:
 				else:
 					phase = &"companhia"
 					deadline = 2.0
+
+func select_initiator() -> Actor:
+	var best: Actor
+	for actor in actors:
+		if actor.available() and actor.company >= 0.72 and (best == null or actor.company > best.company):
+			best = actor
+	return best
 
 func nearby() -> bool:
 	return actors[0].position.distance_to(actors[1].position) <= sight
