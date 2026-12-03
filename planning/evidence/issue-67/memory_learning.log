@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L02-princess [&"convite", &"aproximação", &"passeio", &"companhia", &"livre"] seq=1 weights=0.6/0.55
+L02-pet [&"convite", &"aproximação", &"passeio", &"companhia", &"livre"] seq=1 weights=0.55/0.6
+L02-player [&"aproximação", &"passeio", &"companhia", &"livre"] seq=1 weights=0.55/0.55
+L06 companhia=0.70 peso=0.50 score=0.7 fase=livre
+L06 companhia=0.70 peso=0.75 score=0.75 fase=convite
+L01–L06 PASS

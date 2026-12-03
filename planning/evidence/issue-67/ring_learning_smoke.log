@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+visita 1 · princess · autônoma · 0.600 · autônoma · +20% do saldo · 0.650 m
+visita 2 · princess · jogador · 0.600 · intervalo de aprendizagem ativo · 0.650 m
+visita 3 · pet · jogador · 0.550 · jogador · +10% do saldo · 0.650 m
+visita 4 · princess · jogador · 0.640 · jogador · +10% do saldo · 0.650 m
+pausa · relógio ativo 11.200 permaneceu fixo; espera por ator confirmada
+visita 5 · princess · autônoma · 0.850 · autônoma · +20% do saldo · 0.650 m
+decisão real · 0,50 => 0.290 (false) · 0,60 => 0.310 (true) · descanso/rota vetam 0,85
+obstáculo após admissão · caminho ocupado · 0.500
+cena padrão · aprenderam [&"pet", &"princess"] · social true · V1 valid · geração 20 · seq 20 · companhia 0.550000/0.600000
+ring_learning_smoke: PASS
