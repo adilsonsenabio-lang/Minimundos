@@ -1,0 +1,99 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Inicialização do Projeto (5 steps)
+[   0% ] first_scan_filesystem | Escaneando estrutura de arquivos...
+[  16% ] first_scan_filesystem | Carregando nomes de classe globais...
+[  33% ] first_scan_filesystem | Verificando GDExtensions...
+[  50% ] first_scan_filesystem | Criando scripts autoload...
+[  66% ] first_scan_filesystem | Inicializando plugins...
+[  83% ] first_scan_filesystem | Iniciando escaneamento de arquivos...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registrando classes globais... (37 steps)
+[   0% ] update_scripts_classes |
+[   2% ] update_scripts_classes |
+[   5% ] update_scripts_classes |
+[   7% ] update_scripts_classes |
+[  10% ] update_scripts_classes |
+[  13% ] update_scripts_classes |
+[  15% ] update_scripts_classes |
+[  18% ] update_scripts_classes |
+[  21% ] update_scripts_classes |
+[  23% ] update_scripts_classes |
+[  26% ] update_scripts_classes |
+[  28% ] update_scripts_classes |
+[  31% ] update_scripts_classes |
+[  34% ] update_scripts_classes |
+[  36% ] update_scripts_classes |
+[  39% ] update_scripts_classes |
+[  42% ] update_scripts_classes |
+[  44% ] update_scripts_classes |
+[  47% ] update_scripts_classes |
+[  50% ] update_scripts_classes |
+[  52% ] update_scripts_classes |
+[  55% ] update_scripts_classes |
+[  57% ] update_scripts_classes |
+[  60% ] update_scripts_classes |
+[  63% ] update_scripts_classes |
+[  65% ] update_scripts_classes |
+[  68% ] update_scripts_classes |
+[  71% ] update_scripts_classes |
+[  73% ] update_scripts_classes |
+[  76% ] update_scripts_classes |
+[  78% ] update_scripts_classes |
+[  81% ] update_scripts_classes |
+[  84% ] update_scripts_classes |
+[  86% ] update_scripts_classes |
+[  89% ] update_scripts_classes |
+[  92% ] update_scripts_classes |
+[  94% ] update_scripts_classes |
+[ DONE ] update_scripts_classes
+
+[   0% ] _update_scan_actions | Started Escaneando ações... (3 steps)
+[   0% ] _update_scan_actions | ring_pilot.glb
+[  25% ] _update_scan_actions | Acacia.glb
+[  50% ] _update_scan_actions | Favo.glb
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started (Re)Importando Recursos (3 steps)
+[   0% ] reimport | Preparando arquivos para reimportação...
+[  25% ] reimport | Preparando arquivos para reimportação...
+[  50% ] reimport | Preparando arquivos para reimportação...
+[   0% ] reimport | Executando operações pré-reimportação...
+[   0% ] preload_reimporting_scene | Started Preparando cenas para recarregamento (1 steps)
+[   0% ] preload_reimporting_scene | Analisando cena [vazio]
+[  50% ] preload_reimporting_scene | Preparação concluída.
+[ DONE ] preload_reimporting_scene
+
+[   0% ] reimport | ring_pilot.glb
+[   0% ] import | Started Importar Cena (104 steps)
+[   0% ] import | Importando Cena...
+[   1% ] import | Executando Script Personalizado...
+[  99% ] import | Salvando...
+[ DONE ] import
+
+[  25% ] reimport | Acacia.glb
+[   0% ] import | Started Importar Cena (104 steps)
+[   0% ] import | Importando Cena...
+[   1% ] import | Executando Script Personalizado...
+[  99% ] import | Salvando...
+[ DONE ] import
+
+[  50% ] reimport | Favo.glb
+[   0% ] import | Started Importar Cena (104 steps)
+[   0% ] import | Importando Cena...
+[   1% ] import | Executando Script Personalizado...
+[  99% ] import | Salvando...
+[ DONE ] import
+
+[  75% ] reimport | Finalizando Importação de Recursos...
+[ DONE ] reimport
+
+[   0% ] reimport | Started (Re)Importando Recursos (3 steps)
+[   0% ] reimport | Executando operações pós-reimportação...
+[ DONE ] reimport
+
+[   0% ] loading_editor_layout | Started Carregando editor (5 steps)
+[   0% ] loading_editor_layout | Carregando layout do editor...
+[  16% ] loading_editor_layout | Carregando abas...
+[ DONE ] loading_editor_layout

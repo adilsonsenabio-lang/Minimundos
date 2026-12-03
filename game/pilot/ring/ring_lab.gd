@@ -84,7 +84,7 @@ func request_visit(player: bool) -> void:
 		var start := actor.global_transform.translated(Vector3.UP * 0.025)
 		if not inside_clearing(actor, actor.position) or not inside_clearing(actor, goal) or actor.test_move(start, motion):
 			continue
-		var score := actor.brain.curiosity - distance / (2.0 * SIGHT)
+		var score := ring_score(actor, distance, player)
 		if score > best_score and (player or score >= 0.30):
 			best = actor
 			best_score = score
@@ -101,6 +101,9 @@ func request_visit(player: bool) -> void:
 	ring_origin = "jogador" if player else "autônoma"
 	ring_result = "aproximação"
 	ring_deadline = TRAVEL_TIMEOUT
+
+func ring_score(actor: Actor, distance: float, _player: bool) -> float:
+	return actor.brain.curiosity - distance / (2.0 * SIGHT)
 
 func inside_clearing(actor: Actor, point: Vector3) -> bool:
 	var radius := minf(Actor.Brain.Snapshot.RADIUS, actor.terrain.radius * actor.terrain.clearing_ratio - 1.0)
