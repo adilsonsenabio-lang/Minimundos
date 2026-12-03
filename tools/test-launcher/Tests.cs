@@ -22,6 +22,7 @@ namespace MiniMundos.Launcher
                 RunReports();
                 RunCatalog();
                 RunCompanion();
+                CheckGodotMetadata();
                 if (args.Length == 0) Run();
                 return 0;
             }
@@ -32,6 +33,28 @@ namespace MiniMundos.Launcher
                 if (Path.DirectorySeparatorChar == '/') Directory.Delete(Root, true);
                 else Store.DeleteTemporaryTree(Root);
             }
+        }
+
+        static void CheckGodotMetadata()
+        {
+            string checkout = Path.Combine(Root, "metadata");
+            string tests = Directory.CreateDirectory(Path.Combine(checkout, "game", "tests")).FullName;
+            string lab = Path.Combine(tests, "lab_smoke.gd.uid");
+            File.WriteAllText(lab, "uid://dqsv6hjfqg7ll\n");
+            File.WriteAllText(Path.Combine(tests, "social_smoke.gd.uid"), "uid://deh304ettlrxo\n");
+            var status = new Output();
+            status.Append("?? game/tests/lab_smoke.gd.uid");
+            status.Append("?? game/tests/social_smoke.gd.uid");
+            for (int i = 0; i < 2; i++)
+                Assert(Versions.KnownGodotMetadata(checkout, status), "validação repetida preserva os dois UIDs reconhecidos");
+            File.WriteAllText(lab, "uid://deh304ettlrxo\n");
+            Assert(!Versions.KnownGodotMetadata(checkout, status), "UID divergente bloqueia");
+            File.WriteAllText(lab, "uid://dqsv6hjfqg7ll\n");
+            status.Append("?? game/tests/other.uid");
+            Assert(!Versions.KnownGodotMetadata(checkout, status), "arquivo adicional bloqueia");
+            var tracked = new Output();
+            tracked.Append(" M game/tests/lab_smoke.gd.uid");
+            Assert(!Versions.KnownGodotMetadata(checkout, tracked), "alteração versionada bloqueia");
         }
 
         static void RunCompanion()

@@ -622,7 +622,7 @@ namespace MiniMundos.Launcher
                     else
                         VerifyCandidateTip(version, tip);
                     Git(stage, "extração da versão", "checkout", "--quiet", "--detach", version.Sha);
-                    Verify(stage, version.Sha);
+                    Verify(stage, version);
                     Directory.Move(stage, checkout);
                 }
                 finally
@@ -630,18 +630,42 @@ namespace MiniMundos.Launcher
                     Store.DeleteTemporaryTree(stage);
                 }
             }
-            return Verify(checkout, version.Sha);
+            return Verify(checkout, version);
         }
 
-        string Verify(string checkout, string expected)
+        internal static bool KnownGodotMetadata(string checkout, Output changes)
+        {
+            if (changes.Truncated || changes.Incomplete || changes.Lines > 2) return false;
+            foreach (string line in changes.Text.ToString().Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string uid;
+                switch (line)
+                {
+                    case "?? game/tests/lab_smoke.gd.uid": uid = "uid://dqsv6hjfqg7ll"; break;
+                    case "?? game/tests/social_smoke.gd.uid": uid = "uid://deh304ettlrxo"; break;
+                    default: return false;
+                }
+                string file = Path.Combine(checkout, line.Substring(3));
+                ProjectPaths.RequirePlainPath(checkout, file);
+                var info = new FileInfo(file);
+                byte[] expected = Encoding.ASCII.GetBytes(uid + "\n");
+                if (!info.Exists || info.Length != expected.Length || !File.ReadAllBytes(file).SequenceEqual(expected))
+                    return false;
+            }
+            return true;
+        }
+
+        string Verify(string checkout, Version version)
         {
             ProjectPaths.RequirePlainPath(checkout, Path.Combine(checkout, ".git"));
             if (!Directory.Exists(Path.Combine(checkout, ".git"))) throw new LauncherError("Cópia de teste incompleta.");
             string actual = Git(checkout, "verificação da cópia", "rev-parse", "--verify", "HEAD^{commit}").Out.Text.ToString().Trim();
-            if (actual != expected) throw new LauncherError("A cópia de teste tem um SHA diferente da versão autorizada.");
+            if (actual != version.Sha) throw new LauncherError("A cópia de teste tem um SHA diferente da versão autorizada.");
             var changes = Git(checkout, "verificação de alterações locais", "status", "--porcelain", "--untracked-files=all", "--ignored",
                 "--", ".", ":(exclude)" + game.Project + "/" + game.Adapter.CacheFolder);
-            if (changes.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
+            if (changes.Out.Incomplete || (changes.Out.Lines != 0 &&
+                !(GodotAdapter.CanCompanion(game, version) && KnownGodotMetadata(checkout, changes.Out))))
+                throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
             var tracked = Git(checkout, "verificação dos arquivos versionados", "diff", "--name-only", "HEAD", "--");
             if (tracked.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
             string project = ProjectPaths.Resolve(checkout, game.Project);

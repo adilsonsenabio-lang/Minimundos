@@ -136,7 +136,7 @@ namespace MiniMundos.Launcher
             });
 
             companion = ActionButton("Abrir como companhia", 30, 459, 212, async () =>
-                await Play(catalog.Candidate, false, RunMode.Companion));
+                await Play(SelectedCandidate, false, RunMode.Companion));
             TextAt(this, "Acácia e Favo em janela pequena, por cima dos outros apps.", 254, 468, 456, 28, 9, color: Muted);
 
             var banner = Card(30, 519, 680, 100, ColorTranslator.FromHtml("#E5EBFA"));
@@ -146,6 +146,7 @@ namespace MiniMundos.Launcher
             progress = new ProgressBar { Style = ProgressBarStyle.Marquee, Visible = false };
             progress.SetBounds(15, 84, 650, 5);
             banner.Controls.Add(progress);
+            versions.SelectedIndexChanged += (sender, e) => UpdateControls();
             games.SelectedIndexChanged += (sender, e) => ShowCatalog();
             games.SelectedIndex = 0;
             FormClosing += (sender, e) =>
@@ -157,6 +158,8 @@ namespace MiniMundos.Launcher
         }
 
         GameProfile SelectedGame { get { return (GameProfile)games.SelectedItem; } }
+
+        Version SelectedCandidate { get { return versions.SelectedIndex == 1 ? catalog.Candidate : null; } }
 
         void ShowCatalog()
         {
@@ -195,7 +198,7 @@ namespace MiniMundos.Launcher
             games.Enabled = refresh.Enabled = configure.Enabled = !busy;
             versions.Enabled = play.Enabled = rollback.Enabled = !busy && SelectedGame.Enabled;
             approved.Enabled = !busy && SelectedGame.Enabled && !SelectedGame.IsSandbox;
-            companion.Enabled = !busy && GodotAdapter.CanCompanion(SelectedGame, catalog.Candidate);
+            companion.Enabled = !busy && GodotAdapter.CanCompanion(SelectedGame, SelectedCandidate);
             progress.Visible = busy;
         }
 
@@ -264,6 +267,17 @@ namespace MiniMundos.Launcher
         {
             if (games.Items.Count != 6 || !play.Enabled || approvedSha.Text != catalog.Approved.Sha)
                 throw new LauncherError("Estado inicial da interface inválido.");
+            if (versions.SelectedIndex != 0 || companion.Enabled)
+                throw new LauncherError("Companhia habilitada na aprovada.");
+            if (catalog.Candidate != null)
+            {
+                versions.SelectedIndex = 1;
+                if (companion.Enabled != GodotAdapter.CanCompanion(SelectedGame, catalog.Candidate))
+                    throw new LauncherError("Disponibilidade incorreta na candidata.");
+                versions.SelectedIndex = 0;
+                if (companion.Enabled) throw new LauncherError("Companhia permaneceu habilitada na aprovada.");
+                versions.SelectedIndex = 1;
+            }
             games.SelectedIndex = 1;
             if (!play.Enabled || approved.Enabled || companion.Enabled || approvedSha.Text != catalog.Sandbox.Sha)
                 throw new LauncherError("Alvo MiniLife indisponível.");
@@ -275,8 +289,8 @@ namespace MiniMundos.Launcher
             games.SelectedIndex = 0;
             if (!play.Enabled || versions.Items.Count != (catalog.Candidate == null ? 1 : 2))
                 throw new LauncherError("Versões de MiniMundos indisponíveis.");
-            if (companion.Enabled != GodotAdapter.CanCompanion(SelectedGame, catalog.Candidate))
-                throw new LauncherError("Disponibilidade do modo companhia inválida.");
+            if (versions.SelectedIndex != 0 || companion.Enabled)
+                throw new LauncherError("Seleção incorreta ao retornar a MiniMundos.");
         }
 
         Panel Card(int x, int y, int width, int height, Color color)
