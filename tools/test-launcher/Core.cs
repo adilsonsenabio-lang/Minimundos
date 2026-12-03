@@ -247,18 +247,28 @@ namespace MiniMundos.Launcher
 
     sealed class GodotAdapter : IGameAdapter
     {
+        const string MemorySha = "64882b5e2a03587081c7a8dabd6dd0518912b2f2";
         const string SocialSha = "6771b21e0e815d40d93b84696d3f6fb424cfbd46";
         const string SocialScene = "res://pilot/social/social.tscn";
         public string CacheFolder { get { return ".godot"; } }
 
-        static bool IsSocial(GameProfile game, Version version)
+        internal static Version FromHistory(string sha)
         {
-            return game.Enabled && game.Id == "minimundos" && version != null && version.Sha == SocialSha;
+            string reference = null;
+            if (sha == MemorySha) reference = "refs/pull/59/head";
+            if (sha == SocialSha) reference = "refs/pull/50/head";
+            return new Version(null, reference, sha);
+        }
+
+        internal static bool IsSocial(GameProfile game, Version version)
+        {
+            return game.Enabled && game.Id == "minimundos" && version != null && version.Sha == SocialSha && version.Ref == "refs/pull/50/head";
         }
 
         public static bool CanCompanion(GameProfile game, Version version)
         {
-            return IsSocial(game, version) && version.Ref == "refs/pull/50/head";
+            return game.Enabled && game.Id == "minimundos" && game.Project == "game" && version != null &&
+                version.Ref == "refs/pull/59/head" && version.Sha == MemorySha;
         }
 
         public static IList<string> SessionArguments(GameProfile game, Version version, string project, RunMode mode)
@@ -270,7 +280,8 @@ namespace MiniMundos.Launcher
                 args.AddRange(new[] { "--windowed", "--always-on-top", "--resolution", "480x270", "--max-fps", "30" });
             if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
             if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
-            if (IsSocial(game, version)) args.Add(SocialScene);
+            if (CanCompanion(game, version)) args.Add("res://pilot/memory/memory.tscn");
+            else if (IsSocial(game, version)) args.Add(SocialScene);
             return args;
         }
 
@@ -509,7 +520,7 @@ namespace MiniMundos.Launcher
             {
                 if (history.Length < 2 || !Catalog.ValidSha(history[1]))
                     throw new LauncherError("A versão anterior ficará disponível após jogar duas versões com sucesso.");
-                version = new Version(null, null, history[1]);
+                version = GodotAdapter.FromHistory(history[1]);
             }
             if (!game.Enabled || version == null || !Catalog.ValidSha(version.Sha))
                 throw new LauncherError("Versão indisponível.");
@@ -664,7 +675,7 @@ namespace MiniMundos.Launcher
             var changes = Git(checkout, "verificação de alterações locais", "status", "--porcelain", "--untracked-files=all", "--ignored",
                 "--", ".", ":(exclude)" + game.Project + "/" + game.Adapter.CacheFolder);
             if (changes.Out.Incomplete || (changes.Out.Lines != 0 &&
-                !(GodotAdapter.CanCompanion(game, version) && KnownGodotMetadata(checkout, changes.Out))))
+                !((GodotAdapter.CanCompanion(game, version) || GodotAdapter.IsSocial(game, version)) && KnownGodotMetadata(checkout, changes.Out))))
                 throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
             var tracked = Git(checkout, "verificação dos arquivos versionados", "diff", "--name-only", "HEAD", "--");
             if (tracked.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
