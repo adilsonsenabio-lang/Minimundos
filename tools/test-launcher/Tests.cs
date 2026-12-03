@@ -64,21 +64,24 @@ namespace MiniMundos.Launcher
                 var catalog = Catalog.Parse(reader.ReadToEnd());
                 var mini = GameProfile.All[0];
                 var sandbox = GameProfile.All[1];
-                var social = catalog.Candidate;
+                var memory = catalog.Candidate;
+                var previous = GodotAdapter.FromHistory("6771b21e0e815d40d93b84696d3f6fb424cfbd46");
+                Assert(!GodotAdapter.CanCompanion(mini, previous) && GodotAdapter.SessionArguments(mini, previous, "game", RunMode.Normal).Last() == "res://pilot/social/social.tscn", "rollback social conserva a cena");
                 const string project = "C:/Pasta com espaços/game";
-                const string scene = "res://pilot/social/social.tscn";
+                const string scene = "res://pilot/memory/memory.tscn";
+                Assert(GodotAdapter.SessionArguments(mini, GodotAdapter.FromHistory(memory.Sha), project, RunMode.Normal).Last() == scene, "rollback da memória conserva a cena");
                 var expected = new[] { "--path", project, "--windowed", "--always-on-top", "--resolution",
                     "480x270", "--max-fps", "30", scene };
-                Assert(GodotAdapter.CanCompanion(mini, social), "companhia habilitada para candidata social fixa");
-                Assert(GodotAdapter.SessionArguments(mini, social, project, RunMode.Companion).SequenceEqual(expected),
+                Assert(GodotAdapter.CanCompanion(mini, memory), "companhia habilitada para candidata de memória fixa");
+                Assert(GodotAdapter.SessionArguments(mini, memory, project, RunMode.Companion).SequenceEqual(expected),
                     "modo companhia usa a cena e os quatro parâmetros da prévia Windows");
-                Assert(GodotAdapter.SessionArguments(mini, social, project, RunMode.Normal).SequenceEqual(
+                Assert(GodotAdapter.SessionArguments(mini, memory, project, RunMode.Normal).SequenceEqual(
                     new[] { "--path", project, scene }), "modo normal não herda parâmetros de companhia");
                 Assert(GodotAdapter.SessionArguments(mini, catalog.Approved, project, RunMode.Normal).SequenceEqual(
                     new[] { "--path", project }), "M0 mantém a cena de entrada do projeto");
-                Refuses(() => GodotAdapter.SessionArguments(sandbox, social, project, RunMode.Companion), "indisponível");
+                Refuses(() => GodotAdapter.SessionArguments(sandbox, memory, project, RunMode.Companion), "indisponível");
                 Refuses(() => GodotAdapter.SessionArguments(mini, catalog.Approved, project, RunMode.Companion), "indisponível");
-                Refuses(() => GodotAdapter.SessionArguments(mini, new Version(social.Label, "refs/pull/51/head", social.Sha),
+                Refuses(() => GodotAdapter.SessionArguments(mini, new Version(memory.Label, "refs/pull/51/head", memory.Sha),
                     project, RunMode.Companion), "indisponível");
                 Assert(!GodotAdapter.CanCompanion(mini, null), "companhia indisponível sem candidata");
             }
@@ -202,11 +205,13 @@ namespace MiniMundos.Launcher
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(1)), "autenticação ou rede");
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, new string('x', 17000))), "excessiva");
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, "{}")), "Esquema");
-            string newer = json.Replace("\"revision\": 3", "\"revision\": 4");
+            store.Write("manifest.json", json.Replace("\"revision\": 4", "\"revision\": 3").Replace("refs/pull/59/head", "refs/pull/50/head").Replace(bundled.Candidate.Sha, "6771b21e0e815d40d93b84696d3f6fb424cfbd46"));
+            Assert(store.GetCatalog().SameVersions(bundled), "catálogo anterior não oculta a candidata de memória");
+            string newer = json.Replace("\"revision\": 4", "\"revision\": 5");
             var cached = store.RefreshCatalog(bundled, unavailable, () => Response(0, newer));
-            Assert(cached.Revision == 4 && store.GetCatalog().Revision == 4, "catálogo autenticado válido em cache");
+            Assert(cached.Revision == 5 && store.GetCatalog().Revision == 5, "catálogo autenticado válido em cache");
             Refuses(() => store.RefreshCatalog(cached, () => json, null), "obsoleto");
-            Assert(store.GetCatalog().Revision == 4, "cache preservado após recusar rollback");
+            Assert(store.GetCatalog().Revision == 5, "cache preservado após recusar rollback");
             var report = new OwnerReport(new TestSession("minilife", bundled.Sandbox.Sha, "4.7.2.stable.fixture", 1,
                 false, Response(0)), 2, "");
             Assert(report.Destination.EndsWith("/pull/24") && report.Endpoint.EndsWith("/issues/24/comments")
@@ -288,11 +293,11 @@ namespace MiniMundos.Launcher
             using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LauncherManifest")))
                 json = reader.ReadToEnd();
             Refuses(() => Catalog.Parse(json.Replace(catalog.Approved.Sha, "not-a-sha")), "SHA inválido");
-            Refuses(() => Catalog.Parse(json.Replace("refs/pull/50/head", "refs/heads/qualquer")), "referência");
+            Refuses(() => Catalog.Parse(json.Replace("refs/pull/59/head", "refs/heads/qualquer")), "referência");
             Refuses(() => Catalog.Parse(json.Replace("\"schema\": 2", "\"schema\": 3")), "Esquema do manifesto inválido.");
-            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 3", "\"revision\": 3, \"url\": \"file:///teste\"")), "Esquema");
-            store.Write("manifest.json", json.Replace("\"revision\": 3", "\"revision\": 4"));
-            Assert(store.GetCatalog().Revision == 4, "usuário lê o catálogo validado sem reinstalar");
+            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 4", "\"revision\": 4, \"url\": \"file:///teste\"")), "Esquema");
+            store.Write("manifest.json", json.Replace("\"revision\": 4", "\"revision\": 5"));
+            Assert(store.GetCatalog().Revision == 5, "usuário lê o catálogo validado sem reinstalar");
 
             string[] values = { "", "pasta com espaços", @"C:\Pasta com espaços\", "com \"aspas\"", "\\\" literal", "a & b | c" };
             var probe = Native.Run(Self, Root, new[] { "--echo-args" }.Concat(values), 15, null);
