@@ -9,7 +9,7 @@ func _physics_process(delta: float) -> void:
 
 func start_walk() -> void:
 	if state == &"rest":
-		brain.memory.completed("rest")
+		completed_individual("rest")
 	var here := Vector2(position.x, position.z)
 	var radius := minf(Brain.Snapshot.RADIUS, terrain.radius * terrain.clearing_ratio - 1.0)
 	var point := Vector2.from_angle(rng.randf_range(-PI, PI)) * sqrt(rng.randf()) * radius
@@ -27,5 +27,8 @@ func start_walk() -> void:
 		walk_to(Vector3(destination.x, 0.0, destination.y))
 
 func arrived() -> void:
-	brain.memory.completed("explore")
+	completed_individual("explore")
 	start_walk()
+
+func completed_individual(activity: String) -> void:
+	brain.memory.completed(activity)
