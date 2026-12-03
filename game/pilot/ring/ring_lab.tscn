@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/memory/memory.tscn" id="memory"]
+[ext_resource type="Script" path="res://pilot/ring/ring_lab.gd" id="lab"]
+[ext_resource type="PackedScene" path="res://pilot/ring/ring_prop.tscn" id="ring"]
+
+[node name="RingLab" instance=ExtResource("memory")]
+script = ExtResource("lab")
+
+[node name="Ring" parent="." instance=ExtResource("ring")]
+position = Vector3(1.5, 0, 2.2)
+
+[node name="RingFeedback" type="Label3D" parent="Ring"]
+position = Vector3(0, 0.56, 0)
+visible = false
+billboard = 1
+text = "◉"
+font_size = 72
+pixel_size = 0.006
+outline_size = 16
