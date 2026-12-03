@@ -1,0 +1,8 @@
+config_version=5
+
+[application]
+config/name="First Life Ring Collision Sandbox"
+run/main_scene="res://ring_collision_sandbox.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
