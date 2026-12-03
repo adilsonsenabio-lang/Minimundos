@@ -237,7 +237,7 @@ namespace MiniMundos.Launcher
         public Result(int code, Output output, Output error) { Code = code; Out = output; Err = error; }
     }
 
-    enum RunMode { Normal, HeadlessSmoke, WindowSmoke }
+    enum RunMode { Normal, HeadlessSmoke, WindowSmoke, Companion }
 
     interface IGameAdapter
     {
@@ -247,10 +247,36 @@ namespace MiniMundos.Launcher
 
     sealed class GodotAdapter : IGameAdapter
     {
+        const string SocialSha = "6771b21e0e815d40d93b84696d3f6fb424cfbd46";
+        const string SocialScene = "res://pilot/social/social.tscn";
         public string CacheFolder { get { return ".godot"; } }
+
+        static bool IsSocial(GameProfile game, Version version)
+        {
+            return game.Enabled && game.Id == "minimundos" && version != null && version.Sha == SocialSha;
+        }
+
+        public static bool CanCompanion(GameProfile game, Version version)
+        {
+            return IsSocial(game, version) && version.Ref == "refs/pull/50/head";
+        }
+
+        public static IList<string> SessionArguments(GameProfile game, Version version, string project, RunMode mode)
+        {
+            if (mode == RunMode.Companion && !CanCompanion(game, version))
+                throw new LauncherError("Modo companhia indisponível para esta versão.");
+            var args = new List<string> { "--path", project };
+            if (mode == RunMode.Companion)
+                args.AddRange(new[] { "--windowed", "--always-on-top", "--resolution", "480x270", "--max-fps", "30" });
+            if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
+            if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
+            if (IsSocial(game, version)) args.Add(SocialScene);
+            return args;
+        }
 
         public void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode, Action<TestSession> completed)
         {
+            var args = SessionArguments(game, version, project, mode);
             string godot = Native.Find(store.Read("godot.txt"), "godot4.exe", "godot.exe");
             if (godot == null) throw new LauncherError("Godot ausente. Use Selecionar Godot para indicar um executável existente.");
             ProjectPaths.VerifyProject(project, game.IsSandbox);
@@ -277,14 +303,10 @@ namespace MiniMundos.Launcher
                 store.Write(marker, engineVersion);
                 imported = true;
             }
-            var args = new List<string> { "--path", project };
-            if (!game.IsSandbox && version.Sha == "6771b21e0e815d40d93b84696d3f6fb424cfbd46") args.Add("res://pilot/social/social.tscn");
-            if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
-            if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
-            status("Em execução · " + version.Sha);
+            status((mode == RunMode.Companion ? "Companhia em execução · " : "Em execução · ") + version.Sha);
             store.Log("Início da sessão Godot | SHA " + version.Sha);
             var timer = Stopwatch.StartNew();
-            var result = Native.Run(godot, project, args, mode == RunMode.Normal ? 0 : 90, environment, store.MarkEngine);
+            var result = Native.Run(godot, project, args, mode == RunMode.Normal || mode == RunMode.Companion ? 0 : 90, environment, store.MarkEngine);
             timer.Stop();
             if (completed != null)
                 completed(new TestSession(game.Id, version.Sha, engineVersion, (long)timer.Elapsed.TotalSeconds, imported, result));
@@ -479,6 +501,8 @@ namespace MiniMundos.Launcher
 
         public string Play(GameProfile game, Version version, bool rollback, Action<string> status, RunMode mode = RunMode.Normal, Action<TestSession> completed = null)
         {
+            if (mode == RunMode.Companion && (rollback || !GodotAdapter.CanCompanion(game, version)))
+                throw new LauncherError("Modo companhia indisponível para esta versão.");
             EnsureEngineClosed();
             var history = History(game);
             if (rollback)
@@ -494,7 +518,7 @@ namespace MiniMundos.Launcher
             status("Verificando a cópia de teste… Se necessário, baixando do GitHub.");
             string project = new Versions(this, git, game).Get(version, !rollback);
             game.Adapter.Play(this, game, version, project, status, mode, completed);
-            if (history.FirstOrDefault() != version.Sha)
+            if (mode != RunMode.Companion && history.FirstOrDefault() != version.Sha)
                 Write(game.Id + "-history.txt", version.Sha + "\n" + history.FirstOrDefault());
             return version.Sha;
         }
@@ -598,7 +622,7 @@ namespace MiniMundos.Launcher
                     else
                         VerifyCandidateTip(version, tip);
                     Git(stage, "extração da versão", "checkout", "--quiet", "--detach", version.Sha);
-                    Verify(stage, version.Sha);
+                    Verify(stage, version);
                     Directory.Move(stage, checkout);
                 }
                 finally
@@ -606,18 +630,42 @@ namespace MiniMundos.Launcher
                     Store.DeleteTemporaryTree(stage);
                 }
             }
-            return Verify(checkout, version.Sha);
+            return Verify(checkout, version);
         }
 
-        string Verify(string checkout, string expected)
+        internal static bool KnownGodotMetadata(string checkout, Output changes)
+        {
+            if (changes.Truncated || changes.Incomplete || changes.Lines > 2) return false;
+            foreach (string line in changes.Text.ToString().Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string uid;
+                switch (line)
+                {
+                    case "?? game/tests/lab_smoke.gd.uid": uid = "uid://dqsv6hjfqg7ll"; break;
+                    case "?? game/tests/social_smoke.gd.uid": uid = "uid://deh304ettlrxo"; break;
+                    default: return false;
+                }
+                string file = Path.Combine(checkout, line.Substring(3));
+                ProjectPaths.RequirePlainPath(checkout, file);
+                var info = new FileInfo(file);
+                byte[] expected = Encoding.ASCII.GetBytes(uid + "\n");
+                if (!info.Exists || info.Length != expected.Length || !File.ReadAllBytes(file).SequenceEqual(expected))
+                    return false;
+            }
+            return true;
+        }
+
+        string Verify(string checkout, Version version)
         {
             ProjectPaths.RequirePlainPath(checkout, Path.Combine(checkout, ".git"));
             if (!Directory.Exists(Path.Combine(checkout, ".git"))) throw new LauncherError("Cópia de teste incompleta.");
             string actual = Git(checkout, "verificação da cópia", "rev-parse", "--verify", "HEAD^{commit}").Out.Text.ToString().Trim();
-            if (actual != expected) throw new LauncherError("A cópia de teste tem um SHA diferente da versão autorizada.");
+            if (actual != version.Sha) throw new LauncherError("A cópia de teste tem um SHA diferente da versão autorizada.");
             var changes = Git(checkout, "verificação de alterações locais", "status", "--porcelain", "--untracked-files=all", "--ignored",
                 "--", ".", ":(exclude)" + game.Project + "/" + game.Adapter.CacheFolder);
-            if (changes.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
+            if (changes.Out.Incomplete || (changes.Out.Lines != 0 &&
+                !(GodotAdapter.CanCompanion(game, version) && KnownGodotMetadata(checkout, changes.Out))))
+                throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
             var tracked = Git(checkout, "verificação dos arquivos versionados", "diff", "--name-only", "HEAD", "--");
             if (tracked.Out.Lines != 0) throw new LauncherError("A cópia de teste contém alterações locais. Ela foi preservada.");
             string project = ProjectPaths.Resolve(checkout, game.Project);

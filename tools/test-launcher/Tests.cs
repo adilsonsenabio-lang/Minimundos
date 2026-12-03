@@ -21,6 +21,8 @@ namespace MiniMundos.Launcher
             {
                 RunReports();
                 RunCatalog();
+                RunCompanion();
+                CheckGodotMetadata();
                 if (args.Length == 0) Run();
                 return 0;
             }
@@ -30,6 +32,55 @@ namespace MiniMundos.Launcher
                 Environment.SetEnvironmentVariable("PATH", originalPath);
                 if (Path.DirectorySeparatorChar == '/') Directory.Delete(Root, true);
                 else Store.DeleteTemporaryTree(Root);
+            }
+        }
+
+        static void CheckGodotMetadata()
+        {
+            string checkout = Path.Combine(Root, "metadata");
+            string tests = Directory.CreateDirectory(Path.Combine(checkout, "game", "tests")).FullName;
+            string lab = Path.Combine(tests, "lab_smoke.gd.uid");
+            File.WriteAllText(lab, "uid://dqsv6hjfqg7ll\n");
+            File.WriteAllText(Path.Combine(tests, "social_smoke.gd.uid"), "uid://deh304ettlrxo\n");
+            var status = new Output();
+            status.Append("?? game/tests/lab_smoke.gd.uid");
+            status.Append("?? game/tests/social_smoke.gd.uid");
+            for (int i = 0; i < 2; i++)
+                Assert(Versions.KnownGodotMetadata(checkout, status), "validação repetida preserva os dois UIDs reconhecidos");
+            File.WriteAllText(lab, "uid://deh304ettlrxo\n");
+            Assert(!Versions.KnownGodotMetadata(checkout, status), "UID divergente bloqueia");
+            File.WriteAllText(lab, "uid://dqsv6hjfqg7ll\n");
+            status.Append("?? game/tests/other.uid");
+            Assert(!Versions.KnownGodotMetadata(checkout, status), "arquivo adicional bloqueia");
+            var tracked = new Output();
+            tracked.Append(" M game/tests/lab_smoke.gd.uid");
+            Assert(!Versions.KnownGodotMetadata(checkout, tracked), "alteração versionada bloqueia");
+        }
+
+        static void RunCompanion()
+        {
+            using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LauncherManifest")))
+            {
+                var catalog = Catalog.Parse(reader.ReadToEnd());
+                var mini = GameProfile.All[0];
+                var sandbox = GameProfile.All[1];
+                var social = catalog.Candidate;
+                const string project = "C:/Pasta com espaços/game";
+                const string scene = "res://pilot/social/social.tscn";
+                var expected = new[] { "--path", project, "--windowed", "--always-on-top", "--resolution",
+                    "480x270", "--max-fps", "30", scene };
+                Assert(GodotAdapter.CanCompanion(mini, social), "companhia habilitada para candidata social fixa");
+                Assert(GodotAdapter.SessionArguments(mini, social, project, RunMode.Companion).SequenceEqual(expected),
+                    "modo companhia usa a cena e os quatro parâmetros da prévia Windows");
+                Assert(GodotAdapter.SessionArguments(mini, social, project, RunMode.Normal).SequenceEqual(
+                    new[] { "--path", project, scene }), "modo normal não herda parâmetros de companhia");
+                Assert(GodotAdapter.SessionArguments(mini, catalog.Approved, project, RunMode.Normal).SequenceEqual(
+                    new[] { "--path", project }), "M0 mantém a cena de entrada do projeto");
+                Refuses(() => GodotAdapter.SessionArguments(sandbox, social, project, RunMode.Companion), "indisponível");
+                Refuses(() => GodotAdapter.SessionArguments(mini, catalog.Approved, project, RunMode.Companion), "indisponível");
+                Refuses(() => GodotAdapter.SessionArguments(mini, new Version(social.Label, "refs/pull/51/head", social.Sha),
+                    project, RunMode.Companion), "indisponível");
+                Assert(!GodotAdapter.CanCompanion(mini, null), "companhia indisponível sem candidata");
             }
         }
 
