@@ -4,13 +4,26 @@ Cena mínima e isolada para inspecionar uma proposta de colisão estática da ar
 
 ## Referência do modelo
 
-`ring_pilot.glb` é um link simbólico para `../ring_pilot/ring_pilot.glb`, o arquivo original da branch-base `work/issue-47`. O GLB não foi copiado, regenerado nem alterado nesta tarefa. O PR deste sandbox deve usar `work/issue-47` como base para que a referência resolva.
+`ring_pilot.glb` é um link simbólico Git (`mode 120000`) cujo conteúdo é `../ring_pilot/ring_pilot.glb`, apontando ao arquivo original da branch `work/issue-47` no commit `441efa5ad68ae1ee34c0963743563a26331aa3c3`. O blob Git do GLB nessa referência é `9425387f8623accc2f26a749672d73de9ea2b965`; os bytes decodificados têm 95.884 bytes e SHA-256 `59329216f40a584124c3f199e7b8ace0183c1e938d73d7ff3e9da0c8d167525d`. O valor SHA-256 `a02103f8…` citado no relatório do PR #51 não corresponde aos bytes do blob fixado. Esta correção registra a evidência obtida do GitHub; não indica adulteração. O GLB não foi copiado, regenerado nem alterado nesta tarefa.
 
 A malha foi conferida com Blender 4.3.2 no SHA original `441efa5ad68ae1ee34c0963743563a26331aa3c3`. No Godot 4.7.2, a AABB visual importada medida foi posição `(-0.367569, 0, -0.35)` m e tamanho `(0.735137, 0.11, 0.73)` m. A cena mantém o pivô no plano do chão. Os 12 segmentos acompanham a fase lobulada da fonte após a conversão de eixo Y-up do glTF; as dimensões e colisão continuam provisórias.
 
+## Portabilidade do link simbólico no Windows
+
+Para que Godot resolva o modelo, o checkout precisa materializar o link como symlink real. Em Git for Windows, configure `core.symlinks=true` apenas neste repositório antes de fazer checkout e use um ambiente Windows que já permita criar symlinks (por exemplo, Developer Mode ativo ou um ambiente de desenvolvimento autorizado). Não altere política ou permissões do sistema para esta tarefa. Se o checkout materializar o caminho como arquivo de texto com o alvo do link, não importe/valide a cena nesse estado; use um checkout compatível, como Git Bash/WSL com suporte a symlinks. Não substitua o link por uma cópia do GLB: isso duplicaria o asset versionado e deixaria de verificar a referência original.
+
+Verificação dos bytes em um clone com a ref-base disponível (Linux, Git Bash ou WSL):
+
+```sh
+git rev-parse 'work/issue-47:prototype/interaction_props/ring_pilot/ring_pilot.glb'
+git cat-file blob 'work/issue-47:prototype/interaction_props/ring_pilot/ring_pilot.glb' | sha256sum
+```
+
+O primeiro comando deve mostrar o blob Git acima; o segundo, o SHA-256 acima. Esta verificação é de integridade do arquivo da ref-base, não um teste do checkout Windows.
+
 ## Cena
 
-Abra este diretório como projeto Godot 4.x e execute `ring_collision_sandbox.tscn`. Ele contém a referência visual e um `StaticBody3D` com **12 `ConvexPolygonShape3D`** curtas, distribuídas pelo aro. Cada forma usa pontos internos entre os raios de 0,22 m e 0,38 m e alturas de 0 a 0,11 m. Ative a visualização de formas de colisão do editor para inspecionar os segmentos. A abertura central fica sem forma única que a atravesse.
+Abra este diretório como projeto Godot 4.x e execute `ring_collision_sandbox.tscn`. Ele contém a referência visual e um `StaticBody3D` com **12 `ConvexPolygonShape3D`** curtas, distribuídas pelo aro. Cada forma usa pontos internos entre os raios de 0,22 m e 0,38 m e alturas de 0 a 0,11 m. Ative a visualização de formas de colisão do editor para inspecionar os segmentos. A abertura central fica sem forma única que a atravesse. A cena não contém `Camera3D` nem `Light3D`; a inspeção prevista é pelo editor e pela fixture headless. Não representa uma demonstração visual renderizada nem uma cena jogável.
 
 `verify_collision.gd` é uma fixture sintética focal executável com:
 
