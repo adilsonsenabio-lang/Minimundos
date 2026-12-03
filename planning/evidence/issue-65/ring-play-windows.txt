@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce GTX 1650
+
+princess autônoma concluída · argola 0.650 m · ator 0.540 m · pausa 66 ticks
+princess jogador concluída · argola 0.650 m · ator 0.553 m · pausa 66 ticks
+pet autônoma concluída · argola 0.650 m · ator 0.557 m · pausa 66 ticks
+pet jogador concluída · argola 0.650 m · ator 0.562 m · pausa 66 ticks
+obstáculos · partida 0 m · argola 0.269 m · outro ator 0.541 m · caminho ocupado
+contato físico e margens · argola e personagem verificados
+cena padrão · conclusões [&"pet", &"princess"] · conclusão social true · memória valid
+ring_play_smoke: PASS

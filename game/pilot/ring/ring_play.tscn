@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/ring/ring_lab.tscn" id="lab"]
+[ext_resource type="Script" path="res://pilot/ring/ring_play.gd" id="play"]
+
+[node name="RingPlay" instance=ExtResource("lab")]
+script = ExtResource("play")
