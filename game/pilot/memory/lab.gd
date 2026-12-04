@@ -16,13 +16,19 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	session.poll()
 
+func company_tendency(_id: StringName) -> float:
+	return 0.0
+
+func company_score(actor: Actor) -> float:
+	return session.duo.score(actor.actor_id, actor.company, company_tendency(actor.actor_id))
+
 func select_initiator() -> Actor:
 	var best: Actor
 	var highest := 0.72
 	for offset in actors.size():
 		var actor := actors[(next_tie + offset) % actors.size()]
 		if actor.available():
-			var value := session.duo.score(actor.actor_id, actor.company)
+			var value := company_score(actor)
 			if value > highest or (value == highest and best == null):
 				best = actor
 				highest = value
@@ -39,7 +45,7 @@ func eligibility(actor: Actor) -> String:
 		return "intervalo entre convites"
 	if not nearby():
 		return "fora de visão"
-	if session.duo.score(actor.actor_id, actor.company) < 0.72:
+	if company_score(actor) < 0.72:
 		return "abaixo do limiar"
 	return "pode convidar"
 

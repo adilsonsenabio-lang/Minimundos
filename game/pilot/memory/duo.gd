@@ -46,9 +46,15 @@ func advance(delta: float) -> void:
 	for p: Profile in profiles.values():
 		p.wait_s = maxf(0.0, p.wait_s - delta)
 
-func score(id: String, company: float) -> float:
+func company_memory(id: String) -> float:
+	return _raw_company_score(id, 0.0)
+
+func _raw_company_score(id: String, company: float) -> float:
 	var p: Profile = profiles[id]
-	return clampf(company + 0.2 * (p.weight - 0.5) - 0.04 * (1.0 - p.memory.novelty("company")), 0, 1)
+	return company + 0.2 * (p.weight - 0.5) - 0.04 * (1.0 - p.memory.novelty("company"))
+
+func score(id: String, company: float, tendency := 0.0) -> float:
+	return clampf(_raw_company_score(id, company) + tendency, 0.0, 1.0)
 
 func terminal(activity: String, initiator: String, origin: String, outcome: String, reason: String) -> Dictionary:
 	return {"version": 1, "stage": "terminal", "seq": last_seq + 1, "activity": activity,

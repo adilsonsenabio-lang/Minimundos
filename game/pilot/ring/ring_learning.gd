@@ -30,7 +30,13 @@ func ring_score(actor: Actor, distance: float, player: bool) -> float:
 	var score := super(actor, distance, player)
 	if player:
 		return score
-	return clampf(score + 0.20 * (interests[actor.actor_id].weight - INITIAL_WEIGHT), 0.0, 1.0)
+	return clampf(score + ring_memory(actor.actor_id) + ring_tendency(actor.actor_id), 0.0, 1.0)
+
+func ring_memory(id: StringName) -> float:
+	return 0.20 * (interests[id].weight - INITIAL_WEIGHT)
+
+func ring_tendency(_id: StringName) -> float:
+	return 0.0
 
 func request_visit(player: bool) -> void:
 	var already_visiting := observer != null
