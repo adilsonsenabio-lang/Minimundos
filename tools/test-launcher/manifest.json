@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "revision": 4,
+  "revision": 5,
   "game": "minimundos",
   "approved": {
     "label": "M0 · Fundação",
@@ -8,9 +8,9 @@
     "sha": "8c7372e948f4945fef9c3c011e421dbcd6cf9fec"
   },
   "candidate": {
-    "label": "MiniLife AI · Memória da dupla (PR #59)",
-    "ref": "refs/pull/59/head",
-    "sha": "64882b5e2a03587081c7a8dabd6dd0518912b2f2"
+    "label": "MiniLife AI · Memória social e ambiental (PR #70)",
+    "ref": "refs/pull/70/head",
+    "sha": "913e07f72ea1f5411089ab39a8c581ff0110d58d"
   },
   "sandbox": {
     "label": "MiniLife AI · Jardim das Descobertas (PR #24)",

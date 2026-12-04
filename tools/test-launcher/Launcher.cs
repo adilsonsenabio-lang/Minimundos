@@ -15,11 +15,19 @@ namespace MiniMundos.Launcher
             bool test = args.Length != 0;
             string mode = test ? args[0] : "";
             bool godotSmoke = (mode == "--smoke-godot" || mode == "--smoke-window") && args.Length == 3;
+            bool ownerFixture = mode == "--owner-test" && args.Length == 1;
             string root = test
                 ? Path.Combine(Path.GetTempPath(), "MiniMundos Launcher teste " + Guid.NewGuid().ToString("N"))
                 : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MiniMundos", "TestLauncher");
             try
             {
+                if (ownerFixture)
+                {
+                    string local = Path.GetFullPath(Environment.GetEnvironmentVariable("LOCALAPPDATA"));
+                    if (!local.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase) ||
+                        !File.Exists(Path.Combine(local, "fixture-71"))) return 2;
+                    root = Path.Combine(local, "MiniMundos", "TestLauncher");
+                }
                 var store = new Store(root);
                 using (store.Lock())
                 {
@@ -35,13 +43,13 @@ namespace MiniMundos.Launcher
                         File.Copy(Path.Combine(root, "logs", "launcher.log"), args[2], false);
                         return 0;
                     }
-                    if (test && mode != "--smoke-ui") return 2;
+                    if (test && !ownerFixture && mode != "--smoke-ui") return 2;
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
                     using (var form = new LauncherWindow(store, catalog))
                     {
-                        bool passed = !test;
-                        if (test) form.Shown += (sender, e) => {
+                        bool passed = !test || ownerFixture;
+                        if (test && !ownerFixture) form.Shown += (sender, e) => {
                             try { form.CheckInterface(); passed = true; }
                             finally { form.Close(); }
                         };
@@ -67,7 +75,7 @@ namespace MiniMundos.Launcher
                 else MessageBox.Show(message, "MiniMundos", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
-            finally { if (test) Store.DeleteTemporaryTree(root); }
+            finally { if (test && !ownerFixture) Store.DeleteTemporaryTree(root); }
         }
     }
 
@@ -118,7 +126,7 @@ namespace MiniMundos.Launcher
             candidateSha = TextAt(details, "", 16, 103, 650, 23, color: Muted);
 
             play = ActionButton("Atualizar e jogar", 30, 351, 212, async () =>
-                await Play(versions.SelectedIndex == 1 ? catalog.Candidate : SelectedGame.Primary(catalog), false), true);
+                await Play(SelectedCandidate ?? SelectedGame.Primary(catalog), false), true);
             approved = ActionButton("Jogar aprovada", 254, 351, 210, async () => await Play(catalog.Approved, false));
             rollback = ActionButton("Voltar à última versão", 476, 351, 234, async () => await Play(null, true));
             refresh = ActionButton("Atualizar catálogo", 30, 405, 212, async () => await Work(async report =>
@@ -159,7 +167,7 @@ namespace MiniMundos.Launcher
 
         GameProfile SelectedGame { get { return (GameProfile)games.SelectedItem; } }
 
-        Version SelectedCandidate { get { return versions.SelectedIndex == 1 ? catalog.Candidate : null; } }
+        Version SelectedCandidate { get { return versions.SelectedItem as Version; } }
 
         void ShowCatalog()
         {
@@ -177,8 +185,9 @@ namespace MiniMundos.Launcher
             else if (SelectedGame.Enabled)
             {
                 versions.Items.Add("Aprovada");
-                if (catalog.Candidate != null) versions.Items.Add("Candidata");
-                versions.SelectedIndex = old == 1 && versions.Items.Count == 2 ? 1 : 0;
+                if (catalog.Candidate != null) versions.Items.Add(catalog.Candidate);
+                versions.Items.Add(GodotAdapter.Previous);
+                versions.SelectedIndex = old >= 0 && old < versions.Items.Count ? old : 0;
                 approvedLabel.Text = "Aprovada · " + catalog.Approved.Label;
                 approvedSha.Text = catalog.Approved.Sha;
                 candidateLabel.Text = catalog.Candidate == null ? "Candidata indisponível" : "Candidata · " + catalog.Candidate.Label;
@@ -198,6 +207,11 @@ namespace MiniMundos.Launcher
             games.Enabled = refresh.Enabled = configure.Enabled = !busy;
             versions.Enabled = play.Enabled = rollback.Enabled = !busy && SelectedGame.Enabled;
             approved.Enabled = !busy && SelectedGame.Enabled && !SelectedGame.IsSandbox;
+            if (SelectedGame.Enabled && !SelectedGame.IsSandbox)
+            {
+                var shown = SelectedCandidate ?? catalog.Candidate;
+                if (shown != null) { candidateLabel.Text = shown.Label; candidateSha.Text = shown.Sha; }
+            }
             companion.Enabled = !busy && GodotAdapter.CanCompanion(SelectedGame, SelectedCandidate);
             progress.Visible = busy;
         }
@@ -274,6 +288,8 @@ namespace MiniMundos.Launcher
                 versions.SelectedIndex = 1;
                 if (companion.Enabled != GodotAdapter.CanCompanion(SelectedGame, catalog.Candidate))
                     throw new LauncherError("Disponibilidade incorreta na candidata.");
+                versions.SelectedIndex = 2;
+                if (SelectedCandidate != GodotAdapter.Previous || !companion.Enabled) throw new LauncherError("Seleção #59 indisponível.");
                 versions.SelectedIndex = 0;
                 if (companion.Enabled) throw new LauncherError("Companhia permaneceu habilitada na aprovada.");
                 versions.SelectedIndex = 1;
@@ -287,7 +303,7 @@ namespace MiniMundos.Launcher
                 if (play.Enabled || versions.Enabled) throw new LauncherError("Perfil indisponível com ação habilitada.");
             }
             games.SelectedIndex = 0;
-            if (!play.Enabled || versions.Items.Count != (catalog.Candidate == null ? 1 : 2))
+            if (!play.Enabled || versions.Items.Count != (catalog.Candidate == null ? 2 : 3))
                 throw new LauncherError("Versões de MiniMundos indisponíveis.");
             if (versions.SelectedIndex != 0 || companion.Enabled)
                 throw new LauncherError("Seleção incorreta ao retornar a MiniMundos.");
