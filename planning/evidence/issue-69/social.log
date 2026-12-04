@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+recovery PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+writer PID=24624 seq=72 pause_us=12607
+writer PASS
+close confirmed=74 seq=72 close_us=15515
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+reader PID=23860 restored=72 next=73 wait_s=21.2333333333333
+reader PASS
