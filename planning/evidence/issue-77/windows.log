@@ -1,0 +1,69 @@
+Godot 4.7.2, Windows headless, APPDATA e LOCALAPPDATA sintéticos.
+Comando: powershell -NoProfile -ExecutionPolicy Bypass -File game/tests/flowers_windows.ps1 <Godot Console 4.7.2> -MultiInterest
+Código de saída do roteiro: 0
+As sequências ANSI de cor foram removidas.
+
+[import]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Inicialização do Projeto (5 steps)
+[   0% ] first_scan_filesystem | Escaneando estrutura de arquivos...
+[  16% ] first_scan_filesystem | Carregando nomes de classe globais...
+[  33% ] first_scan_filesystem | Verificando GDExtensions...
+[  50% ] first_scan_filesystem | Criando scripts autoload...
+[  66% ] first_scan_filesystem | Inicializando plugins...
+[  83% ] first_scan_filesystem | Iniciando escaneamento de arquivos...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Carregando editor (5 steps)
+[   0% ] loading_editor_layout | Carregando layout do editor...
+[  16% ] loading_editor_layout | Carregando abas...
+[ DONE ] loading_editor_layout
+
+[choices]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Perfil sintético: user://minilife_multi_interest_v1/choices · flores pré-tick (0.5, 0.5) · espera 0/0
+Flores #1 · princess · 0.500 → 0.600 · espera 30.00 s · observação 5.02 s · autônoma · +20% do saldo
+Mesmo contexto · Acácia · flores 0.50 · escolheu Argola · score 0.588
+Mesmo contexto · Acácia · flores 0.60 · escolheu Flores · score 0.598
+Argola aprendida, distância, fadiga e ordem do pedido preservadas.
+choices PASS
+
+[visits]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Perfil sintético: user://minilife_multi_interest_v1/visits · flores pré-tick (0.5, 0.5) · espera 0/0
+Flores #1 · princess · 0.500 → 0.600 · espera 30.00 s · observação 5.02 s · autônoma · +20% do saldo
+Flores #2 · princess · 0.600 → 0.600 · espera 24.17 s · observação 5.02 s · intervalo de aprendizagem ativo
+Flores #3 · pet · 0.500 → 0.600 · espera 30.00 s · observação 5.02 s · autônoma · +20% do saldo
+Flores #4 · pet · 0.600 → 0.600 · espera 23.73 s · observação 5.02 s · intervalo de aprendizagem ativo
+Vetos: descanso, intervalo, bloqueio físico antes/depois, fadiga, prazo, afastamento, Escape e companhia.
+visita 1 · princess · jogador · 0.550 · jogador · +10% do saldo · 0.650 m
+Flores #11 · princess · 0.600 → 0.640 · espera 30.00 s · observação 5.02 s · jogador · +10% do saldo
+Flores #12 · princess · 0.840 → 0.850 · espera 30.00 s · observação 5.02 s · autônoma · +20% do saldo
+Flores #13 · princess · 0.850 → 0.850 · espera 0.00 s · observação 5.02 s · limite de interesse atingido
+Pausa com 10.73 s restantes · liberação aos 30 s ativos · argola independente · teto 0.85
+visits PASS
+
+[writer]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Perfil sintético: user://minilife_multi_interest_v1 · flores pré-tick (0.5, 0.5) · espera 0/0
+Flores #1 · princess · 0.500 → 0.600 · espera 30.00 s · observação 5.02 s · autônoma · +20% do saldo
+Flores #2 · pet · 0.500 → 0.550 · espera 30.00 s · observação 5.02 s · jogador · +10% do saldo
+visita 1 · princess · autônoma · 0.600 · autônoma · +20% do saldo · 0.650 m
+visita 2 · pet · jogador · 0.550 · jogador · +10% do saldo · 0.650 m
+Pausa · social {"minilife_duo":{"actors":{"pet":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}},"princess":{"ages":{"company":0,"explore":1,"rest":2},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}}},"generation":6,"last_seq":6,"version":1}} · ambiental {"pet":{"wait_s":25.716666666666907,"weight":0.55},"princess":{"wait_s":21.53333333333381,"weight":0.6}}
+Sessão 1: flores ao fechar (0.6, 0.55)
+writer PASS
+
+[reader]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Perfil sintético: user://minilife_multi_interest_v1 · flores pré-tick (0.5, 0.5) · espera 0/0
+Antes do primeiro tick · social {"minilife_duo":{"actors":{"pet":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}},"princess":{"ages":{"company":0,"explore":1,"rest":2},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}}},"generation":6,"last_seq":6,"version":1}} · ambiental {"pet":{"wait_s":25.716666666666907,"weight":0.55},"princess":{"wait_s":21.53333333333381,"weight":0.6}}
+visita 1 · pet · jogador · 0.550 · intervalo de aprendizagem ativo · 0.650 m
+Após reabrir · novo passeio e nova argola durante a espera conservaram os pesos.
+Flores #1 · pet · 0.500 → 0.550 · espera 30.00 s · observação 5.02 s · jogador · +10% do saldo
+reader PASS

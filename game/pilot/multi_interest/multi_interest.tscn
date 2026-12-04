@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/flowers/flowers.tscn" id="base"]
+[ext_resource type="Script" path="res://pilot/multi_interest/multi_interest.gd" id="pilot"]
+[ext_resource type="Script" path="res://pilot/multi_interest/status.gd" id="status"]
+
+[node name="MultiInterestPilot" instance=ExtResource("base")]
+script = ExtResource("pilot")
+
+[node name="Status" parent="Diagnostics" index="0"]
+script = ExtResource("status")
