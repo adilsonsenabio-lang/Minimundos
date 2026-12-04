@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/multi_interest/multi_interest.tscn" id="base"]
+[ext_resource type="Script" path="res://pilot/multi_persistent/multi_persistent.gd" id="pilot"]
+[ext_resource type="Script" path="res://pilot/multi_persistent/status.gd" id="status"]
+
+[node name="MultiPersistentPilot" instance=ExtResource("base")]
+script = ExtResource("pilot")
+
+[node name="Status" parent="Diagnostics" index="0"]
+script = ExtResource("status")
