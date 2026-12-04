@@ -1,12 +1,16 @@
 param(
     [Parameter(Mandatory = $true)][string]$Godot,
-    [switch]$OwnerTest
+    [switch]$OwnerTest,
+    [switch]$MultiInterest
 )
 
 $ErrorActionPreference = 'Stop'
 $Godot = (Resolve-Path -LiteralPath $Godot).Path
 $game = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$testRoot = Join-Path ([IO.Path]::GetTempPath()) ('minimundos-issue75-' + [guid]::NewGuid())
+$issue = if ($MultiInterest) { 77 } else { 75 }
+$scene = if ($MultiInterest) { 'res://pilot/multi_interest/multi_interest.tscn' } else { 'res://pilot/flowers/flowers.tscn' }
+$fixture = if ($MultiInterest) { 'res://tests/multi_interest_smoke.gd' } else { 'res://tests/flowers_smoke.gd' }
+$testRoot = Join-Path ([IO.Path]::GetTempPath()) ("minimundos-issue$issue-" + [guid]::NewGuid())
 $previousApp = $env:APPDATA
 $previousLocal = $env:LOCALAPPDATA
 $previousTest = $env:FLOWERS_TEST_ROOT
@@ -30,12 +34,12 @@ try {
 
     if ($OwnerTest) {
         foreach ($mode in 'owner-1', 'owner-2') {
-            & $Godot --path $game --log-file (Join-Path $testRoot "$mode.log") res://pilot/flowers/flowers.tscn
+            & $Godot --path $game --log-file (Join-Path $testRoot "$mode.log") $scene
             Confirm-GodotRun $mode $LASTEXITCODE
         }
     } else {
         foreach ($mode in 'choices', 'visits', 'writer', 'reader') {
-            & $Godot --headless --fixed-fps 60 --path $game --log-file (Join-Path $testRoot "$mode.log") --script res://tests/flowers_smoke.gd -- $mode
+            & $Godot --headless --fixed-fps 60 --path $game --log-file (Join-Path $testRoot "$mode.log") --script $fixture -- $mode
             Confirm-GodotRun $mode $LASTEXITCODE
         }
     }
