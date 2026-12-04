@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="soil"]
+albedo_color = Color(0.42, 0.26, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.24, 0.51, 0.29, 1)
+
+[sub_resource type="StandardMaterial3D" id="pink"]
+albedo_color = Color(0.94, 0.49, 0.62, 1)
+
+[sub_resource type="StandardMaterial3D" id="purple"]
+albedo_color = Color(0.68, 0.55, 0.89, 1)
+
+[sub_resource type="StandardMaterial3D" id="yellow"]
+albedo_color = Color(0.99, 0.79, 0.34, 1)
+
+[sub_resource type="CylinderShape3D" id="footprint"]
+height = 0.48
+radius = 0.65
+
+[sub_resource type="CylinderMesh" id="bed"]
+material = SubResource("soil")
+top_radius = 0.64
+bottom_radius = 0.56
+height = 0.14
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="stem"]
+material = SubResource("green")
+top_radius = 0.022
+bottom_radius = 0.033
+height = 0.23
+radial_segments = 5
+rings = 0
+
+[sub_resource type="CylinderMesh" id="blooms"]
+top_radius = 0.12
+bottom_radius = 0.055
+height = 0.10
+radial_segments = 6
+rings = 0
+
+[node name="FlowerBed" type="StaticBody3D"]
+
+[node name="Footprint" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.24, 0)
+shape = SubResource("footprint")
+
+[node name="Soil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.07, 0)
+mesh = SubResource("bed")
+
+[node name="StemPink" type="MeshInstance3D" parent="."]
+position = Vector3(-0.29, 0.24, 0.13)
+mesh = SubResource("stem")
+
+[node name="BloomPink" type="MeshInstance3D" parent="StemPink"]
+position = Vector3(0, 0.13, 0)
+rotation = Vector3(0.22, 0, -0.26)
+material_override = SubResource("pink")
+mesh = SubResource("blooms")
+
+[node name="StemPurple" type="MeshInstance3D" parent="."]
+position = Vector3(0.04, 0.28, -0.22)
+scale = Vector3(1, 1.25, 1)
+mesh = SubResource("stem")
+
+[node name="BloomPurple" type="MeshInstance3D" parent="StemPurple"]
+position = Vector3(0, 0.13, 0)
+rotation = Vector3(-0.16, 0, 0.14)
+material_override = SubResource("purple")
+mesh = SubResource("blooms")
+
+[node name="StemYellow" type="MeshInstance3D" parent="."]
+position = Vector3(0.28, 0.22, 0.16)
+scale = Vector3(1, 0.88, 1)
+mesh = SubResource("stem")
+
+[node name="BloomYellow" type="MeshInstance3D" parent="StemYellow"]
+position = Vector3(0, 0.13, 0)
+rotation = Vector3(0.32, 0, 0.21)
+material_override = SubResource("yellow")
+mesh = SubResource("blooms")
+
+[node name="Feedback" type="Label3D" parent="."]
+position = Vector3(0, 0.74, 0)
+visible = false
+billboard = 1
+text = "✿"
+font_size = 72
+pixel_size = 0.007
+outline_size = 16

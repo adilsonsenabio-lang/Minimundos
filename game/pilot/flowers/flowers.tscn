@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/personality/personality.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://pilot/flowers/flower_bed.tscn" id="bed"]
+[ext_resource type="Script" path="res://pilot/flowers/flowers.gd" id="pilot"]
+[ext_resource type="Script" path="res://pilot/flowers/status.gd" id="status"]
+
+[node name="FlowersPilot" instance=ExtResource("base")]
+script = ExtResource("pilot")
+
+[node name="Status" parent="Diagnostics" index="0"]
+script = ExtResource("status")
+
+[node name="FlowerBed" parent="." instance=ExtResource("bed")]
+position = Vector3(-2.6, 0, 1)

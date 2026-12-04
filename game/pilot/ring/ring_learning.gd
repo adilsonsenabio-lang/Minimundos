@@ -38,12 +38,10 @@ func ring_memory(id: StringName) -> float:
 func ring_tendency(_id: StringName) -> float:
 	return 0.0
 
-func request_visit(player: bool) -> void:
-	var already_visiting := observer != null
-	super(player)
-	if not already_visiting and observer:
-		visit_serial += 1
-		active_visit_id = visit_serial
+func start_ring_visit(visit: Visit, player: bool) -> void:
+	super(visit, player)
+	visit_serial += 1
+	active_visit_id = visit_serial
 
 func end_visit(outcome: String) -> void:
 	_finish_visit(active_visit_id, outcome)
