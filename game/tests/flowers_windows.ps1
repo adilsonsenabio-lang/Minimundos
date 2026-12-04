@@ -1,14 +1,16 @@
 param(
     [Parameter(Mandatory = $true)][string]$Godot,
     [switch]$OwnerTest,
-    [switch]$MultiInterest
+    [switch]$MultiInterest,
+    [switch]$MultiPersistent
 )
 
 $ErrorActionPreference = 'Stop'
 $Godot = (Resolve-Path -LiteralPath $Godot).Path
 $game = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$issue = if ($MultiInterest) { 77 } else { 75 }
-$scene = if ($MultiInterest) { 'res://pilot/multi_interest/multi_interest.tscn' } else { 'res://pilot/flowers/flowers.tscn' }
+if ($MultiPersistent -and -not $OwnerTest) { throw 'Use ring_persistent_windows.py com --flowers para a suíte #79.' }
+$issue = if ($MultiPersistent) { 79 } elseif ($MultiInterest) { 77 } else { 75 }
+$scene = if ($MultiPersistent) { 'res://pilot/multi_persistent/multi_persistent.tscn' } elseif ($MultiInterest) { 'res://pilot/multi_interest/multi_interest.tscn' } else { 'res://pilot/flowers/flowers.tscn' }
 $fixture = if ($MultiInterest) { 'res://tests/multi_interest_smoke.gd' } else { 'res://tests/flowers_smoke.gd' }
 $testRoot = Join-Path ([IO.Path]::GetTempPath()) ("minimundos-issue$issue-" + [guid]::NewGuid())
 $previousApp = $env:APPDATA

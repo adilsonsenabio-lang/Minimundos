@@ -11,29 +11,41 @@ import tempfile
 import time
 
 game = Path(__file__).resolve().parents[1]
-root = Path(tempfile.mkdtemp(prefix="minimundos-69-"))
+flowers = "--flowers" in sys.argv[2:]
+issue = 79 if flowers else 69
+root = Path(tempfile.mkdtemp(prefix=f"minimundos-{issue}-"))
+envelope = "flower_memory" if flowers else "environmental_memory"
+object_key = "flowers" if flowers else "ring"
+fixture = "multi_persistent" if flowers else "ring_persistent"
 env = dict(os.environ, APPDATA=str(root), RING_TEST_ROOT=root.as_posix())
+if flowers:
+    for part in ("roaming", "local"):
+        (root / part).mkdir()
+    env.update(APPDATA=str(root / "roaming"), LOCALAPPDATA=str(root / "local"), FLOWERS_TEST_ROOT=str(root))
 godot = [str(Path(sys.argv[1]).resolve()), "--headless", "--fixed-fps", "60", "--path", str(game)]
 
 
-def run(*args, script="ring_persistent", background=False):
+def run(*args, script=fixture, background=False):
     command = [*godot, "--script", f"res://tests/{script}.gd", "--", *args]
     if background:
         return subprocess.Popen(command, env=env)
     result = subprocess.run(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
     output = result.stdout.decode("utf-8", errors="replace")
     print(output, flush=True)
-    assert result.returncode == 0 and "PASS" in output and "SCRIPT ERROR" not in output and "ERROR:" not in output
+    errors = [line for line in output.splitlines() if "ERROR:" in line and not (flowers and line.strip() == "ERROR: Failed to read the root certificate store.")]
+    assert result.returncode == 0 and "PASS" in output and "SCRIPT ERROR" not in output and not errors
 
 
 subprocess.run([*godot, "--import"], env=env, check=True, timeout=180)
+if flowers:
+    run("choices")
 run("writer")
-main, = root.rglob("environmental_memory.json")
-assert main.parent.name == "minilife_ring_persistent_v1"
+main, = (p for p in root.rglob(envelope + ".json") if p.parent.name != "choices")
+assert main.parent.name == ("minilife_multi_persistent_v1" if flowers else "minilife_ring_persistent_v1")
 os.utime(main, (1000000000, 1000000000))
 run("reader")
 good = main.read_bytes()
-generation = json.loads(good)["environmental_memory"]["generation"]
+generation = json.loads(good)[envelope]["generation"]
 holder = run("holder", background=True)
 try:
     for _ in range(200):
@@ -56,10 +68,10 @@ for suffix in (pending, backup):
     suffix.write_bytes(good)
     run("probe", "recuperado", "yes", str(generation))
     assert any(p.read_bytes() == b"bad" for p in main.parent.glob("*.rejected*"))
-    assert json.loads(main.read_bytes())["environmental_memory"]["generation"] == generation + 1
+    assert json.loads(main.read_bytes())[envelope]["generation"] == generation + 1
 
 backup.unlink(missing_ok=True)
-for invalid in (b"bad", b"x" * 65537, b'{"environmental_memory":{"version":2}}'):
+for invalid in (b"bad", b"x" * 65537, json.dumps({envelope: {"version": 2}}).encode()):
     main.write_bytes(invalid)
     run("probe", "protegido", "no", "0")
     assert main.read_bytes() == invalid
@@ -67,13 +79,13 @@ for invalid in (b"bad", b"x" * 65537, b'{"environmental_memory":{"version":2}}')
 main.unlink()
 backup.write_bytes(good)
 newer = json.loads(good)
-newer["environmental_memory"]["generation"] += 1
+newer[envelope]["generation"] += 1
 pending.write_text(json.dumps(newer), encoding="utf-8")
 run("probe", "recuperado .pending", "yes", str(generation + 1))
 backup.unlink()
 for key, value in (("weight", True), ("wait_s", 31), ("extra", 0)):
     malformed = copy.deepcopy(newer)
-    malformed["environmental_memory"]["ring"]["pet"][key] = value
+    malformed[envelope][object_key]["pet"][key] = value
     raw = json.dumps(malformed).encode()
     main.write_bytes(raw)
     run("probe", "protegido", "no", "0")
@@ -94,11 +106,21 @@ finally:
     assert kernel.CloseHandle(wintypes.HANDLE(handle))
 assert main.read_bytes() == good and backup.read_bytes() == b"exclusive"
 backup.unlink()
-lock = main.parent / "environmental_writer.lock"
-lock.mkdir()
-run("probe", "principal", "no", str(generation))
-assert lock.is_dir() and main.read_bytes() == good
-run(script="memory_learning")
-run(script="ring_learning_smoke")
-run("--reopen", script="ring_learning_smoke")
-print("Issue 69 PASS")
+locks = ["environmental_writer.lock"]
+if flowers:
+    locks.extend(["writer.lock", "flower_writer.lock"])
+for name in locks:
+    lock = main.parent / name
+    lock.mkdir()
+    run("probe", "principal", "no", str(generation))
+    assert lock.is_dir() and main.read_bytes() == good
+    if flowers:
+        lock.rmdir()  # Synthetic fixture owns this lock.
+if flowers:
+    run("write_error")
+    assert main.read_bytes() == good and pending.is_dir()
+else:
+    run(script="memory_learning")
+    run(script="ring_learning_smoke")
+    run("--reopen", script="ring_learning_smoke")
+print(f"Issue {issue} PASS")

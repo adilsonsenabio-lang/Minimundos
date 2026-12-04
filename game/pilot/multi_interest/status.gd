@@ -22,5 +22,8 @@ func _process(delta: float) -> void:
 				who, social.weight, pilot.session.duo.company_memory(id), social.wait_s]
 		text += "\n  Argola %.2f / %+.3f / %.1fs · %s" % [
 				ring.weight, pilot.ring_memory(id), pilot.remaining_wait(id), ring.reason]
-		text += "\n  Flores (temporária) %.2f / %+.3f / %.1fs · %s · %s" % [
-				floral.weight, pilot.flower_memory(id), pilot.flower_wait(id), floral.outcome, floral.reason]
+		text += "\n  %s %.2f / %+.3f / %.1fs · %s · %s" % [
+				flower_label(), floral.weight, pilot.flower_memory(id), pilot.flower_wait(id), floral.outcome, floral.reason]
+
+func flower_label() -> String:
+	return "Flores (temporária)"

@@ -1,0 +1,157 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+[   0% ] first_scan_filesystem | Started Inicialização do Projeto (5 steps)
+[   0% ] first_scan_filesystem | Escaneando estrutura de arquivos...
+[  16% ] first_scan_filesystem | Carregando nomes de classe globais...
+[  33% ] first_scan_filesystem | Verificando GDExtensions...
+[  50% ] first_scan_filesystem | Criando scripts autoload...
+[  66% ] first_scan_filesystem | Inicializando plugins...
+[  83% ] first_scan_filesystem | Iniciando escaneamento de arquivos...
+[ DONE ] first_scan_filesystem
+[   0% ] update_scripts_classes | Started Registrando classes globais... (2 steps)
+[   0% ] update_scripts_classes |
+[  33% ] update_scripts_classes |
+[ DONE ] update_scripts_classes
+[   0% ] loading_editor_layout | Started Carregando editor (5 steps)
+[   0% ] loading_editor_layout | Carregando layout do editor...
+[  16% ] loading_editor_layout | Carregando abas...
+[ DONE ] loading_editor_layout
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+choices · novo · sem alterações · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+Flores #1 · princess · 0.500 → 0.600 · espera 30.00 s · observação 5.02 s · autônoma · +20% do saldo
+Mesmo contexto · Acácia · flores 0.50 · escolheu Argola · score 0.588
+Mesmo contexto · Acácia · flores 0.60 · escolheu Flores · score 0.598
+Argola aprendida, distância, fadiga e ordem do pedido preservadas.
+choices PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+writer · novo · sem alterações · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+visita 1 · princess · autônoma · 0.600 · autônoma · +20% do saldo · 0.650 m
+visita 2 · pet · jogador · 0.550 · jogador · +10% do saldo · 0.650 m
+Pausa · social {"minilife_duo":{"actors":{"pet":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}},"princess":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}}},"generation":3,"last_seq":3,"version":1}} · ambiental {"pet":{"wait_s":25.71666666666647,"weight":0.55},"princess":{"wait_s":21.533333333333154,"weight":0.6}}
+Flores #1 · princess · 0.500 → 0.600 · espera 30.00 s · observação 5.02 s · autônoma · +20% do saldo
+Flores #2 · pet · 0.500 → 0.550 · espera 30.00 s · observação 5.02 s · jogador · +10% do saldo
+writer PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+reader · principal · sem alterações · G4 · { "princess": { "weight": 0.6, "wait_s": 23.0500000000004 }, "pet": { "weight": 0.55, "wait_s": 29.9 } }
+Flores #1 · pet · 0.550 → 0.550 · espera 23.65 s · observação 5.02 s · intervalo de aprendizagem ativo
+reader PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+holder · principal · sem alterações · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · principal · protegido · somente leitura · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+probe PASS
+
+holder PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · recuperado .pending · sem alterações · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · recuperado .bak · sem alterações · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · protegido · cópias inválidas · protegido · somente leitura · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · protegido · acesso, tamanho ou versão · protegido · somente leitura · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · protegido · acesso, tamanho ou versão · protegido · somente leitura · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · recuperado .pending · sem alterações · G6 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · protegido · cópias inválidas · protegido · somente leitura · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · protegido · cópias inválidas · protegido · somente leitura · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · protegido · cópias inválidas · protegido · somente leitura · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · protegido · acesso, tamanho ou versão · protegido · somente leitura · G0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · principal · protegido · somente leitura · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · principal · protegido · somente leitura · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+probe · principal · protegido · somente leitura · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+write_error · principal · sem alterações · G5 · { "princess": { "weight": 0.6, "wait_s": 16.8000000000004 }, "pet": { "weight": 0.55, "wait_s": 23.65 } }
+write_error PASS
+
+Issue 79 PASS
