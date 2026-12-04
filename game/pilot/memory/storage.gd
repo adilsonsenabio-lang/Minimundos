@@ -3,6 +3,7 @@ extends RefCounted
 const Duo := preload("res://pilot/memory/duo.gd")
 const MAX_BYTES := 65536
 const COPIES := ["", ".pending", ".bak"]
+var envelope := "minilife_duo"
 var directory: String
 var path: String
 var lock_path: String
@@ -51,13 +52,16 @@ func inspect(filename: String, expected_bytes := PackedByteArray()) -> Dictionar
 	if json.parse(bytes.get_string_from_utf8()) != OK:
 		return {"state": "invalid"}
 	var doc: Variant = json.data
-	if doc is Dictionary and doc.get("minilife_duo") is Dictionary:
-		var version: Variant = doc.minilife_duo.get("version")
-		if doc.minilife_duo.has("version") and (not Duo.integer(version, 1) or version != 1):
+	if doc is Dictionary and doc.get(envelope) is Dictionary:
+		var version: Variant = doc[envelope].get("version")
+		if doc[envelope].has("version") and (not Duo.integer(version, 1) or version != 1):
 			return {"state": "protected"}
-	if not Duo.valid(doc):
+	if not valid_document(doc):
 		return {"state": "invalid"}
 	return {"state": "valid", "doc": doc}
+
+func valid_document(doc: Variant) -> bool:
+	return Duo.valid(doc)
 
 func scan() -> Dictionary:
 	var copies := {}
@@ -75,7 +79,7 @@ func choose(copies: Dictionary) -> Dictionary:
 			continue
 		if suffix.is_empty():
 			return {"source": "principal", "writable": true, "suffix": suffix, "doc": copies[suffix].doc}
-		if best.is_empty() or copies[suffix].doc.minilife_duo.generation > copies[best].doc.minilife_duo.generation:
+		if best.is_empty() or copies[suffix].doc[envelope].generation > copies[best].doc[envelope].generation:
 			best = suffix
 	if not best.is_empty():
 		return {"source": "recuperado " + best, "writable": true, "suffix": best, "doc": copies[best].doc}
@@ -96,13 +100,13 @@ func quarantine(filename: String) -> Error:
 	return DirAccess.rename_absolute(filename, destination)
 
 func write_local(doc: Dictionary) -> Error:
-	if not owns_lock or not Duo.valid(doc):
+	if not owns_lock or not valid_document(doc):
 		return ERR_INVALID_DATA
 	var copies := scan()
 	var current := choose(copies)
 	if not current.writable:
 		return ERR_FILE_NO_PERMISSION
-	if current.has("doc") and doc.minilife_duo.generation <= current.doc.minilife_duo.generation:
+	if current.has("doc") and doc[envelope].generation <= current.doc[envelope].generation:
 		return ERR_INVALID_DATA
 	for suffix: String in COPIES:
 		if copies[suffix].state == "invalid":

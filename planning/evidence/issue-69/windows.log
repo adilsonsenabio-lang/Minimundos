@@ -1,0 +1,153 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Inicialização do Projeto (5 steps)
+[   0% ] first_scan_filesystem | Escaneando estrutura de arquivos...
+[  16% ] first_scan_filesystem | Carregando nomes de classe globais...
+[  33% ] first_scan_filesystem | Verificando GDExtensions...
+[  50% ] first_scan_filesystem | Criando scripts autoload...
+[  66% ] first_scan_filesystem | Inicializando plugins...
+[  83% ] first_scan_filesystem | Iniciando escaneamento de arquivos...
+[ DONE ] first_scan_filesystem
+
+[   0% ] loading_editor_layout | Started Carregando editor (5 steps)
+[   0% ] loading_editor_layout | Carregando layout do editor...
+[  16% ] loading_editor_layout | Carregando abas...
+[ DONE ] loading_editor_layout
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+writer · novo · sem alterações · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+visita 1 · princess · autônoma · 0.600 · autônoma · +20% do saldo · 0.650 m
+
+visita 2 · pet · jogador · 0.550 · jogador · +10% do saldo · 0.650 m
+
+writer PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+reader · principal · sem alterações · geração 2 · { "princess": { "weight": 0.6, "wait_s": 25.8166666666667 }, "pet": { "weight": 0.55, "wait_s": 30.0 } }
+
+visita 1 · princess · jogador · 0.600 · intervalo de aprendizagem ativo · 0.650 m
+
+reader PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+holder · principal · sem alterações · geração 3 · { "princess": { "weight": 0.6, "wait_s": 22.3333333333334 }, "pet": { "weight": 0.55, "wait_s": 26.5166666666667 } }
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · principal · protegido · somente leitura · geração 3 · { "princess": { "weight": 0.6, "wait_s": 22.3333333333334 }, "pet": { "weight": 0.55, "wait_s": 26.5166666666667 } }
+
+probe PASS
+
+holder PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · recuperado .pending · sem alterações · geração 3 · { "princess": { "weight": 0.6, "wait_s": 22.3333333333334 }, "pet": { "weight": 0.55, "wait_s": 26.5166666666667 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · recuperado .bak · sem alterações · geração 3 · { "princess": { "weight": 0.6, "wait_s": 22.3333333333334 }, "pet": { "weight": 0.55, "wait_s": 26.5166666666667 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · protegido · cópias inválidas · protegido · somente leitura · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · protegido · acesso, tamanho ou versão · protegido · somente leitura · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · protegido · acesso, tamanho ou versão · protegido · somente leitura · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · recuperado .pending · sem alterações · geração 4 · { "princess": { "weight": 0.6, "wait_s": 22.3333333333334 }, "pet": { "weight": 0.55, "wait_s": 26.5166666666667 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · protegido · cópias inválidas · protegido · somente leitura · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · protegido · cópias inválidas · protegido · somente leitura · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · protegido · cópias inválidas · protegido · somente leitura · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · protegido · acesso, tamanho ou versão · protegido · somente leitura · geração 0 · { "princess": { "weight": 0.5, "wait_s": 0.0 }, "pet": { "weight": 0.5, "wait_s": 0.0 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe · principal · protegido · somente leitura · geração 3 · { "princess": { "weight": 0.6, "wait_s": 22.3333333333334 }, "pet": { "weight": 0.55, "wait_s": 26.5166666666667 } }
+
+probe PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+L02-princess [&"convite", &"aproximação", &"passeio", &"companhia", &"livre"] seq=1 weights=0.6/0.55
+
+L02-pet [&"convite", &"aproximação", &"passeio", &"companhia", &"livre"] seq=1 weights=0.55/0.6
+
+L02-player [&"aproximação", &"passeio", &"companhia", &"livre"] seq=1 weights=0.55/0.55
+
+L06 companhia=0.70 peso=0.50 score=0.7 fase=livre
+
+L06 companhia=0.70 peso=0.75 score=0.75 fase=convite
+
+L01–L06 PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+visita 1 · princess · autônoma · 0.600 · autônoma · +20% do saldo · 0.650 m
+
+visita 2 · princess · jogador · 0.600 · intervalo de aprendizagem ativo · 0.650 m
+
+visita 3 · pet · jogador · 0.550 · jogador · +10% do saldo · 0.650 m
+
+visita 4 · princess · jogador · 0.640 · jogador · +10% do saldo · 0.650 m
+
+pausa · relógio ativo 11.200 permaneceu fixo; espera por ator confirmada
+
+visita 5 · princess · autônoma · 0.850 · autônoma · +20% do saldo · 0.650 m
+
+decisão real · 0,50 => 0.290 (false) · 0,60 => 0.310 (true) · descanso/rota vetam 0,85
+
+obstáculo após admissão · caminho ocupado · 0.500
+
+cena padrão · aprenderam [&"pet", &"princess"] · social true · V1 valid · geração 20 · seq 20 · companhia 0.550000/0.600000
+
+ring_learning_smoke: PASS
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+reabertura · ambiental 0.50/0.50 · V1 valid · geração 20 · seq 20 · companhia 0.550000/0.600000
+
+ring_learning_smoke: PASS
+
+Issue 69 PASS
