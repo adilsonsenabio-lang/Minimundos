@@ -103,6 +103,9 @@ func request_visit(player: bool) -> void:
 	ring_deadline = TRAVEL_TIMEOUT
 
 func ring_score(actor: Actor, distance: float, _player: bool) -> float:
+	return ring_base_score(actor, distance)
+
+func ring_base_score(actor: Actor, distance: float) -> float:
 	return actor.brain.curiosity - distance / (2.0 * SIGHT)
 
 func inside_clearing(actor: Actor, point: Vector3) -> bool:
