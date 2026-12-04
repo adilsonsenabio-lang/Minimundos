@@ -15,6 +15,7 @@ namespace MiniMundos.Launcher
     sealed class Version
     {
         public readonly string Label, Ref, Sha;
+        public override string ToString() { return Label; }
         public Version(string label, string reference, string sha) { Label = label; Ref = reference; Sha = sha; }
     }
 
@@ -250,12 +251,15 @@ namespace MiniMundos.Launcher
         const string MemorySha = "64882b5e2a03587081c7a8dabd6dd0518912b2f2";
         const string SocialSha = "6771b21e0e815d40d93b84696d3f6fb424cfbd46";
         const string SocialScene = "res://pilot/social/social.tscn";
+        const string PersistentSha = "913e07f72ea1f5411089ab39a8c581ff0110d58d";
+        internal static readonly Version Previous = new Version("Memória da dupla (PR #59)", "refs/pull/59/head", MemorySha);
         public string CacheFolder { get { return ".godot"; } }
 
         internal static Version FromHistory(string sha)
         {
             string reference = null;
-            if (sha == MemorySha) reference = "refs/pull/59/head";
+            if (sha == PersistentSha) reference = "refs/pull/70/head";
+            if (sha == MemorySha) return Previous;
             if (sha == SocialSha) reference = "refs/pull/50/head";
             return new Version(null, reference, sha);
         }
@@ -268,7 +272,8 @@ namespace MiniMundos.Launcher
         public static bool CanCompanion(GameProfile game, Version version)
         {
             return game.Enabled && game.Id == "minimundos" && game.Project == "game" && version != null &&
-                version.Ref == "refs/pull/59/head" && version.Sha == MemorySha;
+                ((version.Ref == Previous.Ref && version.Sha == MemorySha) ||
+                 (version.Ref == "refs/pull/70/head" && version.Sha == PersistentSha));
         }
 
         public static IList<string> SessionArguments(GameProfile game, Version version, string project, RunMode mode)
@@ -280,10 +285,18 @@ namespace MiniMundos.Launcher
                 args.AddRange(new[] { "--windowed", "--always-on-top", "--resolution", "480x270", "--max-fps", "30" });
             if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
             if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
-            if (CanCompanion(game, version)) args.Add("res://pilot/memory/memory.tscn");
+            if (CanCompanion(game, version)) args.Add(version.Sha == PersistentSha
+                ? "res://pilot/ring/ring_persistent.tscn" : "res://pilot/memory/memory.tscn");
             else if (IsSocial(game, version)) args.Add(SocialScene);
             return args;
         }
+
+        // Os dois sidecars ausentes no commit #70 são gerados pelo editor 4.7.2.
+        // Só arquivar saídas desta importação; o verificador Git permanece estrito.
+        static readonly KeyValuePair<string, string>[] RingImportOutputs = {
+            new KeyValuePair<string, string>("ring_smoke.gd.uid", "uid://y8e0llabgo7c"),
+            new KeyValuePair<string, string>("ring_learning_smoke.gd.uid", "uid://c7nsuj4wplpam")
+        };
 
         public void Play(Store store, GameProfile game, Version version, string project, Action<string> status, RunMode mode, Action<TestSession> completed)
         {
@@ -307,10 +320,33 @@ namespace MiniMundos.Launcher
             bool imported = false;
             if (!Directory.Exists(Path.Combine(project, CacheFolder)) || store.Read(marker) != engineVersion)
             {
+                bool ring = version.Sha == PersistentSha && CanCompanion(game, version);
+                if (ring)
+                    foreach (var item in RingImportOutputs)
+                    {
+                        var path = Path.Combine(project, "tests", item.Key);
+                        ProjectPaths.RequirePlainPath(project, path);
+                        if (File.Exists(path) || Directory.Exists(path)) throw new LauncherError("Saída de importação #70 já ocupada.");
+                    }
                 status("Preparando recursos do Godot para esta versão…");
                 var import = Native.Run(godot, project, new[] { "--headless", "--path", project, "--editor", "--import" },
                     180, environment, store.MarkEngine);
                 store.VerifyEngine("Importação", version.Sha, import);
+                if (ring)
+                {
+                    var archive = store.Folder("cache", game.Id, version.Sha, "import-" + Guid.NewGuid().ToString("N"));
+                    foreach (var item in RingImportOutputs)
+                    {
+                        var path = Path.Combine(project, "tests", item.Key);
+                        ProjectPaths.RequirePlainPath(project, path);
+                        var info = new FileInfo(path);
+                        if (!info.Exists) continue;
+                        byte[] expected = Encoding.ASCII.GetBytes(item.Value + "\n");
+                        if (info.Length != expected.Length || !File.ReadAllBytes(path).SequenceEqual(expected))
+                            throw new LauncherError("Metadado inesperado na importação #70. Cópia preservada.");
+                        File.Move(path, Path.Combine(archive, item.Key));
+                    }
+                }
                 store.Write(marker, engineVersion);
                 imported = true;
             }
@@ -430,7 +466,7 @@ namespace MiniMundos.Launcher
                 try
                 {
                     var cached = Catalog.Parse(local);
-                    return cached.Sandbox != null && cached.Revision > bundled.Revision ? cached : bundled;
+                    return cached.SameVersions(bundled) && cached.Revision > bundled.Revision ? cached : bundled;
                 }
                 catch (LauncherError) { return bundled; }
             }
@@ -494,7 +530,7 @@ namespace MiniMundos.Launcher
                 throw new LauncherError("Resposta de catálogo excessiva. Catálogo local preservado.");
             var next = Catalog.Parse(json);
             if (next.Sandbox == null || next.Revision < current.Revision ||
-                (next.Revision == current.Revision && !next.SameVersions(current)))
+                !next.SameVersions(current))
                 throw new LauncherError("Catálogo obsoleto, incompatível ou com revisão reutilizada.");
             if (next.Revision > current.Revision) Write("manifest.json", json);
             return next;

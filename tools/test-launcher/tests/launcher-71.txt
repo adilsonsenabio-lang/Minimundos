@@ -1,0 +1,19 @@
+2026-12-04 10:38:17 Importação 64882b5e2a03587081c7a8dabd6dd0518912b2f2 | código 0 | stdout: 84 linhas | stderr: 0 linhas | erros Godot: 0
+2026-12-04 10:38:17   stdout | Godot Engine v4.7.2.stable.official.ed1daf0bf
+2026-12-04 10:38:17 Início da sessão Godot | SHA 64882b5e2a03587081c7a8dabd6dd0518912b2f2
+2026-12-04 10:38:22 Sessão 64882b5e2a03587081c7a8dabd6dd0518912b2f2 | código 0 | stdout: 2 linhas | stderr: 0 linhas | erros Godot: 0
+2026-12-04 10:38:22   stdout | Godot Engine v4.7.2.stable.official.ed1daf0bf
+2026-12-04 10:38:53 Importação 913e07f72ea1f5411089ab39a8c581ff0110d58d | código 0 | stdout: 104 linhas | stderr: 0 linhas | erros Godot: 0
+2026-12-04 10:38:53   stdout | Godot Engine v4.7.2.stable.official.ed1daf0bf
+2026-12-04 10:38:53 Início da sessão Godot | SHA 913e07f72ea1f5411089ab39a8c581ff0110d58d
+2026-12-04 10:38:57 Sessão 913e07f72ea1f5411089ab39a8c581ff0110d58d | código 0 | stdout: 2 linhas | stderr: 0 linhas | erros Godot: 0
+2026-12-04 10:38:57   stdout | Godot Engine v4.7.2.stable.official.ed1daf0bf
+2026-12-04 10:38:58 Início da sessão Godot | SHA 913e07f72ea1f5411089ab39a8c581ff0110d58d
+2026-12-04 10:39:02 Sessão 913e07f72ea1f5411089ab39a8c581ff0110d58d | código 0 | stdout: 2 linhas | stderr: 0 linhas | erros Godot: 0
+2026-12-04 10:39:02   stdout | Godot Engine v4.7.2.stable.official.ed1daf0bf
+2026-12-04 10:39:05 Início da sessão Godot | SHA 913e07f72ea1f5411089ab39a8c581ff0110d58d
+2026-12-04 10:39:08 Sessão 913e07f72ea1f5411089ab39a8c581ff0110d58d | código 0 | stdout: 2 linhas | stderr: 0 linhas | erros Godot: 0
+2026-12-04 10:39:08   stdout | Godot Engine v4.7.2.stable.official.ed1daf0bf
+2026-12-04 10:39:08 Início da sessão Godot | SHA 64882b5e2a03587081c7a8dabd6dd0518912b2f2
+2026-12-04 10:39:13 Sessão 64882b5e2a03587081c7a8dabd6dd0518912b2f2 | código 0 | stdout: 2 linhas | stderr: 0 linhas | erros Godot: 0
+2026-12-04 10:39:13   stdout | Godot Engine v4.7.2.stable.official.ed1daf0bf

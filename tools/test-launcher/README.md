@@ -1,9 +1,13 @@
 # MiniMundos Test Launcher para Windows
 
+Para validar a revisão 5 (#71), siga o [OWNER_TEST sintético](OWNER_TEST_71.md). A [migração presencial futura](MIGRACAO_PRESENCIAL_71.md) exige autorização separada antes da primeira abertura real. A revisão fixa o PR #70 em `913e07f72ea1f5411089ab39a8c581ff0110d58d`; normal e companhia abrem `res://pilot/ring/ring_persistent.tscn` no mesmo perfil. O seletor também oferece a candidata #59 diretamente.
+
+### Operação do Launcher
+
 Abra [Abrir Launcher.cmd](Abrir%20Launcher.cmd) com dois cliques. Mantenha os arquivos deste diretório juntos. O arquivo compila e abre a interface WinForms com o .NET Framework 4.8 do Windows. O launcher requer Git no PATH e um Godot 4.x existente. O piloto foi testado com o Godot 4.7.2. A compilação é local e temporária.
 
 1. Se o Godot estiver com um nome fora do PATH, clique em **Selecionar Godot** e escolha o executável. O caminho fica salvo neste computador.
-2. Use **Jogar aprovada** para abrir a M0. Para testar o laboratório de memória do PR #59, selecione **Candidata** e clique em **Atualizar e jogar**. A interface mostra os SHAs do catálogo e o SHA em execução.
+2. Use **Jogar aprovada** para abrir a M0. Para testar o laboratório anterior, selecione **Memória da dupla (PR #59)** e clique em **Atualizar e jogar**. A interface mostra os SHAs do catálogo e o SHA em execução.
 3. A primeira abertura de cada SHA baixa o projeto e prepara os recursos. As próximas sessões reutilizam a cópia e os recursos. Uma troca de executável para outra versão do Godot pode exigir nova preparação.
 4. Após duas versões diferentes concluírem sessões sem erros, **Voltar à última versão** abre o SHA anterior a partir do cache, com os saves próprios daquele SHA.
 5. **Abrir logs** mostra a pasta com `launcher.log`. Ela contém etapas, SHAs, códigos de saída e diagnóstico filtrado por stdout/stderr. O launcher registra a versão do motor, severidades, contagens e origens `res://` reconhecidas para evitar guardar caminhos pessoais, conteúdo dos saves ou credenciais.
@@ -12,7 +16,7 @@ Abra [Abrir Launcher.cmd](Abrir%20Launcher.cmd) com dois cliques. Mantenha os ar
 
 Na revisão 2, o manifesto incluía M0 aprovada (`8c7372e948f4945fef9c3c011e421dbcd6cf9fec`) e M1 candidata (`a6743ac61a07918456faa19de7632a2da4fa97c0`). A autorização da candidata cobre teste desktop do proprietário. [Revisão do Head Coach](https://github.com/adilsonsenabio-lang/Minimundos/pull/11#issuecomment-7279531445)
 
-**Atualizar catálogo** consulta o `manifest.json` da branch `main` deste repositório por HTTPS. Enquanto o arquivo estiver somente na branch de revisão, a consulta pode retornar indisponível e o catálogo embarcado continua em uso. Para autorizar uma nova versão, registre o SHA e a decisão no GitHub e revise a alteração do manifesto em PR com incremento de `revision`. Use `candidate: null` para omitir a candidata.
+**Atualizar catálogo** consulta o `manifest.json` da branch `main` deste repositório por HTTPS. Enquanto o arquivo estiver somente na branch de revisão, a consulta pode retornar indisponível e o catálogo embarcado continua em uso. Para autorizar uma nova versão, registre o SHA e a decisão no GitHub e revise a alteração do manifesto em PR com incremento de `revision`. Nesta revisão, tanto o cache quanto o catálogo remoto precisam conservar todas as versões, referências e rótulos embarcados. Trocar a candidata exige revisar o Launcher.
 
 O launcher admite o repositório fixo de MiniMundos, `refs/heads/main` para a versão aprovada e uma referência explícita `refs/pull/N/head` para a candidata. O SHA aprovado deve estar no histórico de `main`. Na instalação da candidata, a ponta do PR precisa coincidir com o SHA autorizado. O catálogo remoto só avança a revisão após validação. Em caso de falha de rede ou divergência, as versões já instaladas continuam disponíveis pelo cache, conforme o catálogo ou o histórico de rollback.
 
@@ -50,7 +54,7 @@ Get-Content -LiteralPath $log -Encoding UTF8
 
 ## Companhia no Windows
 
-Selecione **MiniMundos → Candidata** e clique em **Abrir como companhia**. O botão exige o SHA e a referência exatos do PR #59. Abre Acácia e Favo em uma janela de 480 × 270 por cima dos outros apps, com limite de 30 FPS. Pode mover a janela pelo título e fechar com **X**. Não exige comando manual, não troca a versão do jogo normal nem registra a sessão no histórico de versões. O botão fica indisponível se o catálogo não incluir essa candidata. A abertura normal continua em **Atualizar e jogar**; Android não faz parte deste modo.
+Selecione a candidata #70 ou a anterior #59 e clique em **Abrir como companhia**. O botão exige o par SHA/referência aprovado para a seleção. Abre Acácia e Favo em uma janela de 480 × 270 por cima dos outros apps, com limite de 30 FPS. Pode mover a janela pelo título e fechar com **X**. Não exige comando manual, não troca a versão do jogo normal nem registra a sessão no histórico de versões. O botão fica indisponível se o catálogo não incluir essa candidata. A abertura normal continua em **Atualizar e jogar**; Android não faz parte deste modo.
 
 ## Relatório de sessão — Launcher V2
 
@@ -78,7 +82,7 @@ O relatório do SHA MiniLife listado permite postagem consentida no PR #24. M1 m
 
 No Windows autorizado, execute **Testar Launcher.cmd**, abra a interface e confira M0, M1 e MiniLife. No MiniLife, altere uma preferência, feche e reabra o mesmo SHA, confira o diretório de dados isolado e revise a prévia [OWNER_TEST]. A validação autenticada com um repositório privado real ainda depende de autorização e ambiente próprios.
 
-## OWNER_TEST da candidata de memória #59
+## Histórico da revisão 4 — OWNER_TEST da candidata #59 no Launcher #60
 
 1. Antes do primeiro jogo, decida se quer começar com a memória direta de #55. Abrir a candidata pode criar um save no destino e impedir a importação inicial. A origem habitual é %APPDATA%\Godot\app_userdata\MiniMundos\minilife_duo_v1. O destino é %LOCALAPPDATA%\MiniMundos\TestLauncher\saves\minimundos\64882b5e2a03587081c7a8dabd6dd0518912b2f2\Godot\app_userdata\MiniMundos\minilife_duo_v1. Confira essas pastas localmente. O save V1 não contém SHA. Confirme que a última sessão que escreveu na origem veio desse commit com git rev-parse HEAD no checkout direto e com seu registro de teste. Em caso de dúvida, pare.
 2. Para importar com o proprietário presente, feche normalmente ambos os laboratórios, inclusive instâncias iniciadas pelo editor, e mantenha-os fechados durante a cópia. No PowerShell aberto nesta pasta, execute `.\Importar-MemoriaV1.ps1 -ConfirmarOrigem59ELaboratoriosFechados`. O script reserva ambas as pastas usando a trava do jogo, verifica os campos V1 e aceita backup válido de geração anterior com sequência compatível. Exige destino vazio, copia o principal por arquivo temporário e promoção sem sobrescrita e confere os bytes. Em caso de recusa ou interrupção, preserve todas as cópias e consulte o roteiro de recuperação #55. O original continua disponível para uso no Godot direto. Para reverter uma importação, feche os dois laboratórios e arquive a pasta de destino inteira em uma nova pasta local, preservando a cópia.
