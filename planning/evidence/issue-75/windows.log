@@ -1,0 +1,74 @@
+Godot 4.7.2, Windows headless, APPDATA e LOCALAPPDATA sintéticos.
+Comando: powershell -NoProfile -ExecutionPolicy Bypass -File game/tests/flowers_windows.ps1 <Godot Console 4.7.2>
+Código de saída do roteiro: 0
+
+[import]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+[   0% ] first_scan_filesystem | Started Inicialização do Projeto (5 steps)
+[   0% ] first_scan_filesystem | Escaneando estrutura de arquivos...
+[  16% ] first_scan_filesystem | Carregando nomes de classe globais...
+[  33% ] first_scan_filesystem | Verificando GDExtensions...
+[  50% ] first_scan_filesystem | Criando scripts autoload...
+[  66% ] first_scan_filesystem | Inicializando plugins...
+[  83% ] first_scan_filesystem | Iniciando escaneamento de arquivos...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registrando classes globais... (2 steps)
+[   0% ] update_scripts_classes |
+[  33% ] update_scripts_classes |
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Carregando editor (5 steps)
+[   0% ] loading_editor_layout | Carregando layout do editor...
+[  16% ] loading_editor_layout | Carregando abas...
+[ DONE ] loading_editor_layout
+
+
+[choices]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Isolamento sintético: user://minilife_flowers_v1/choices
+Acácia: flores 0.590, argola aprendida 0.625
+Favo: argola com tendência 0.605
+Empates no mesmo contexto: ["Flores", "Argola"]
+choices PASS
+
+[visits]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Isolamento sintético: user://minilife_flowers_v1/visits
+princess / curiosidade / distância: margem segura, observação 5.02 s, visita 5.80 s, outro ator livre, sem reforço
+princess / pedido do jogador: margem segura, observação 5.02 s, visita 5.80 s, outro ator livre, sem reforço
+pet / curiosidade / distância: margem segura, observação 5.02 s, visita 6.82 s, outro ator livre, sem reforço
+pet / pedido do jogador: margem segura, observação 5.02 s, visita 6.23 s, outro ator livre, sem reforço
+Vetos: descanso, intervalo, bloqueio físico antes/depois, fadiga, prazo, afastamento, Escape e companhia.
+visits PASS
+
+[writer]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Isolamento sintético: user://minilife_flowers_v1
+visita 1 · princess · autônoma · 0.600 · autônoma · +20% do saldo · 0.650 m
+visita 2 · pet · jogador · 0.550 · jogador · +10% do saldo · 0.650 m
+Pausa · social {"minilife_duo":{"actors":{"pet":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}},"princess":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}}},"generation":3,"last_seq":3,"version":1}} · ambiental {"pet":{"wait_s":25.71666666666647,"weight":0.55},"princess":{"wait_s":21.533333333333154,"weight":0.6}}
+writer PASS
+
+[reader]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Isolamento sintético: user://minilife_flowers_v1
+Antes do primeiro tick · social {"minilife_duo":{"actors":{"pet":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}},"princess":{"ages":{"company":0,"explore":1},"alternatives":0,"company_weight":0.55,"learning_wait_s":30.0,"social_counts":{"cancelled":0,"completed":1,"refused":0}}},"generation":3,"last_seq":3,"version":1}} · ambiental {"pet":{"wait_s":25.71666666666647,"weight":0.55},"princess":{"wait_s":21.53333333333315,"weight":0.6}}
+visita 1 · pet · jogador · 0.550 · intervalo de aprendizagem ativo · 0.650 m
+Após reabrir · novo passeio e nova argola durante a espera conservaram os pesos.
+reader PASS
