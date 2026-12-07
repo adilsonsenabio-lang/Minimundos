@@ -62,7 +62,7 @@ namespace MiniMundos.Launcher
                     });
                     monitor.IsBackground = true;
                     if (interactive) monitor.Start();
-                    var version = mode == "59" ? GodotAdapter.Previous : catalog.Candidate;
+                    var version = mode == "59" ? GodotAdapter.Previous : mode == "70" || !File.Exists(Path.Combine(local, "fixture-81")) ? GodotAdapter.Ring : catalog.Candidate;
                     string sha = store.Play(GameProfile.All[0], version, mode == "rollback", Console.WriteLine,
                         companion ? RunMode.Companion : interactive ? RunMode.Normal : RunMode.WindowSmoke);
                     if (interactive && (!monitor.Join(3000) || !closed || (companion && (!dimensions || !top)))) return 3;

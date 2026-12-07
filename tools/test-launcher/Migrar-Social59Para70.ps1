@@ -1,4 +1,4 @@
-# Inspecao por padrao. A confirmacao presencial e obrigatoria para copiar.
+﻿# Inspecao por padrao. A confirmacao presencial e obrigatoria para copiar.
 [CmdletBinding()]
 param([switch]$Copiar, [switch]$ConfirmarOrigem59EJogosFechados)
 $ErrorActionPreference = 'Stop'
@@ -18,9 +18,6 @@ $main = Join-Path $source 'memory.json'
 $locks = @()
 $launcher = $null
 
-function Names($path) {
-    foreach ($entry in [IO.Directory]::GetFileSystemEntries($path)) { [IO.Path]::GetFileName($entry) }
-}
 function Check-Destination([string[]]$allowed) {
     $parent = $profiles
     foreach ($segment in @([IO.Path]::GetFileName($profile)) + $relative.Split('\')) {
@@ -44,34 +41,6 @@ function Read-Source([string[]]$allowed) {
     }
     return $snapshot
 }
-function Check-Engine {
-    $marker = Join-Path $root 'engine.txt'
-    if ((Names $root) -notcontains 'engine.txt') { return }
-    if ([IO.File]::GetAttributes($marker) -band [IO.FileAttributes]::ReparsePoint) { throw 'Marcador de processo redirecionado.' }
-    $file = [IO.File]::OpenRead($marker)
-    try {
-        if ($file.Length -gt 64 -or ![MemoryV1Lock]::SingleLink($file.SafeFileHandle)) { throw 'Marcador de processo invalido.' }
-        $reader = [IO.StreamReader]::new($file)
-        $value = $reader.ReadToEnd()
-    } finally { $file.Dispose() }
-    if ($value -notmatch '^([0-9]+):([0-9]+)$') { throw 'Marcador de processo ambiguo.' }
-    try { $process = [Diagnostics.Process]::GetProcessById([int]$Matches[1]) }
-    catch [ArgumentException] { return }
-    try {
-        if ($process.StartTime.ToUniversalTime().Ticks -eq [long]$Matches[2]) { throw 'Processo do Launcher em execucao.' }
-    } finally { $process.Dispose() }
-}
-function Reserve($path) {
-    if (![MemoryV1Lock]::CreateDirectory($path,[IntPtr]::Zero)) { throw 'Reserva exclusiva recusada.' }
-}
-function Write-New($path, [byte[]]$bytes) {
-    $file = [IO.File]::Open($path,'CreateNew','Write','None')
-    try { $file.Write($bytes,0,$bytes.Length); $file.Flush($true) } finally { $file.Dispose() }
-}
-function Digest([byte[]]$bytes) {
-    $hash = [Security.Cryptography.SHA256]::Create()
-    try { return [BitConverter]::ToString($hash.ComputeHash($bytes)).Replace('-','') } finally { $hash.Dispose() }
-}
 function Confirm-Copy($path) {
     $copy = Read-Snapshot $path
     if ((Digest $copy.bytes) -cne $expected -or
@@ -87,12 +56,7 @@ try {
     $expected = Digest $snapshot.bytes
     if (!$Copiar) { 'Inspecao concluida. Nenhuma copia realizada.'; return }
 
-    $launcherPath = Join-Path $root 'launcher.lock'
-    if ((Names $root) -contains 'launcher.lock') {
-        if ([IO.File]::GetAttributes($launcherPath) -band [IO.FileAttributes]::ReparsePoint) { throw 'Trava redirecionada.' }
-        $launcher = [IO.File]::Open($launcherPath,'Open','ReadWrite','None')
-    } else { $launcher = [IO.File]::Open($launcherPath,'CreateNew','ReadWrite','None') }
-    if (![MemoryV1Lock]::SingleLink($launcher.SafeFileHandle)) { throw 'Trava do Launcher vinculada.' }
+    $launcher = Open-LauncherLock
     Check-Engine
     $srcLock = Join-Path $source 'writer.lock'
     Reserve $srcLock

@@ -40,7 +40,7 @@ function Check-Number($node, $low, $high, [bool]$integer) {
     $v = [double]::Parse($node.InnerText, [Globalization.CultureInfo]::InvariantCulture)
     if ([double]::IsNaN($v) -or $v -lt $low -or $v -gt $high -or ($integer -and $v -ne [Math]::Floor($v))) { throw 'Valor fora do contrato.' }
 }
-function Read-Snapshot($path) {
+function Read-Snapshot($path, [switch]$Ambiental) {
     $a = [IO.File]::GetAttributes($path)
     if ($a -band ([IO.FileAttributes]::Directory -bor [IO.FileAttributes]::ReadOnly -bor [IO.FileAttributes]::ReparsePoint)) { throw 'Arquivo protegido.' }
     $stream = [IO.File]::OpenRead($path)
@@ -61,6 +61,20 @@ function Read-Snapshot($path) {
     $xml = [xml]::new()
     try { $xml.Load($reader) } finally { $reader.Dispose() }
     $root = $xml.DocumentElement
+    if ($Ambiental) {
+        Check-Keys $root @('environmental_memory')
+        $s = $root.environmental_memory
+        Check-Keys $s @('version','generation','ring')
+        Check-Number $s.version 1 1 $true
+        Check-Number $s.generation 0 2147483647 $true
+        Check-Keys $s.ring @('princess','pet')
+        foreach ($actor in $s.ring.ChildNodes) {
+            Check-Keys $actor @('weight','wait_s')
+            Check-Number $actor.weight 0.50 0.85 $false
+            Check-Number $actor.wait_s 0 30 $false
+        }
+        return @{bytes=$bytes; generation=[double]$s.generation.InnerText}
+    }
     Check-Keys $root @('minilife_duo')
     $s = $root.minilife_duo
     Check-Keys $s @('version','generation','last_seq','actors')
@@ -83,4 +97,46 @@ function Read-Snapshot($path) {
         foreach ($n in $actor.social_counts.ChildNodes) { Check-Number $n 0 9999 $true }
     }
     return @{ bytes=$bytes; generation=[double]$s.generation.InnerText; seq=[double]$s.last_seq.InnerText }
+}
+
+function Check-Engine {
+    $marker = Join-Path $root 'engine.txt'
+    if ((Names $root) -notcontains 'engine.txt') { return }
+    if ([IO.File]::GetAttributes($marker) -band [IO.FileAttributes]::ReparsePoint) { throw 'Marcador de processo redirecionado.' }
+    $file = [IO.File]::OpenRead($marker)
+    try {
+        if ($file.Length -gt 64 -or ![MemoryV1Lock]::SingleLink($file.SafeFileHandle)) { throw 'Marcador de processo invalido.' }
+        $reader = [IO.StreamReader]::new($file)
+        $value = $reader.ReadToEnd()
+    } finally { $file.Dispose() }
+    if ($value -notmatch '^([0-9]+):([0-9]+)$') { throw 'Marcador de processo ambiguo.' }
+    try { $process = [Diagnostics.Process]::GetProcessById([int]$Matches[1]) }
+    catch [ArgumentException] { return }
+    try {
+        if ($process.StartTime.ToUniversalTime().Ticks -eq [long]$Matches[2]) { throw 'Processo do Launcher em execucao.' }
+    } finally { $process.Dispose() }
+}
+function Reserve($path) {
+    if (![MemoryV1Lock]::CreateDirectory($path,[IntPtr]::Zero)) { throw 'Reserva exclusiva recusada.' }
+}
+function Write-New($path, [byte[]]$bytes) {
+    $file = [IO.File]::Open($path,'CreateNew','Write','None')
+    try { $file.Write($bytes,0,$bytes.Length); $file.Flush($true) } finally { $file.Dispose() }
+}
+function Digest([byte[]]$bytes) {
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($hash.ComputeHash($bytes)).Replace('-','') } finally { $hash.Dispose() }
+}
+function Open-LauncherLock {
+    $launcherPath = Join-Path $root 'launcher.lock'
+    if ((Names $root) -contains 'launcher.lock') {
+        if ([IO.File]::GetAttributes($launcherPath) -band [IO.FileAttributes]::ReparsePoint) { throw 'Trava redirecionada.' }
+        $launcher = [IO.File]::Open($launcherPath,'Open','ReadWrite','None')
+    } else { $launcher = [IO.File]::Open($launcherPath,'CreateNew','ReadWrite','None') }
+    if (![MemoryV1Lock]::SingleLink($launcher.SafeFileHandle)) { $launcher.Dispose(); throw 'Trava do Launcher vinculada.' }
+    return $launcher
+}
+
+function Names($path) {
+    foreach ($entry in [IO.Directory]::GetFileSystemEntries($path)) { [IO.Path]::GetFileName($entry) }
 }

@@ -187,6 +187,7 @@ namespace MiniMundos.Launcher
                 versions.Items.Add("Aprovada");
                 if (catalog.Candidate != null) versions.Items.Add(catalog.Candidate);
                 versions.Items.Add(GodotAdapter.Previous);
+                versions.Items.Add(GodotAdapter.Ring);
                 versions.SelectedIndex = old >= 0 && old < versions.Items.Count ? old : 0;
                 approvedLabel.Text = "Aprovada · " + catalog.Approved.Label;
                 approvedSha.Text = catalog.Approved.Sha;
@@ -303,7 +304,7 @@ namespace MiniMundos.Launcher
                 if (play.Enabled || versions.Enabled) throw new LauncherError("Perfil indisponível com ação habilitada.");
             }
             games.SelectedIndex = 0;
-            if (!play.Enabled || versions.Items.Count != (catalog.Candidate == null ? 2 : 3))
+            if (!play.Enabled || versions.Items.Count != (catalog.Candidate == null ? 3 : 4))
                 throw new LauncherError("Versões de MiniMundos indisponíveis.");
             if (versions.SelectedIndex != 0 || companion.Enabled)
                 throw new LauncherError("Seleção incorreta ao retornar a MiniMundos.");

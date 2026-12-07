@@ -69,7 +69,8 @@ namespace MiniMundos.Launcher
                 Assert(!GodotAdapter.CanCompanion(mini, previous) && GodotAdapter.SessionArguments(mini, previous, "game", RunMode.Normal).Last() == "res://pilot/social/social.tscn", "rollback social conserva a cena");
                 const string project = "C:/Pasta com espaços/game";
                 Assert(GodotAdapter.SessionArguments(mini, GodotAdapter.FromHistory(GodotAdapter.Previous.Sha), project, RunMode.Normal).Last() == "res://pilot/memory/memory.tscn", "rollback #59 conserva a cena");
-                const string scene = "res://pilot/ring/ring_persistent.tscn";
+                Assert(GodotAdapter.SessionArguments(mini, GodotAdapter.Ring, project, RunMode.Normal).Last() == "res://pilot/ring/ring_persistent.tscn", "rollback #70 conserva a cena");
+                const string scene = "res://pilot/multi_persistent/multi_persistent.tscn";
                 Assert(GodotAdapter.SessionArguments(mini, GodotAdapter.FromHistory(memory.Sha), project, RunMode.Normal).Last() == scene, "rollback da memória conserva a cena");
                 var expected = new[] { "--path", project, "--windowed", "--always-on-top", "--resolution",
                     "480x270", "--max-fps", "30", scene };
@@ -206,19 +207,19 @@ namespace MiniMundos.Launcher
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(1)), "autenticação ou rede");
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, new string('x', 17000))), "excessiva");
             Refuses(() => store.RefreshCatalog(bundled, unavailable, () => Response(0, "{}")), "Esquema");
-            store.Write("manifest.json", json.Replace("\"revision\": 5", "\"revision\": 3").Replace("refs/pull/70/head", "refs/pull/50/head").Replace(bundled.Candidate.Sha, "6771b21e0e815d40d93b84696d3f6fb424cfbd46"));
+            store.Write("manifest.json", json.Replace("\"revision\": 6", "\"revision\": 3").Replace("refs/pull/82/head", "refs/pull/50/head").Replace(bundled.Candidate.Sha, "6771b21e0e815d40d93b84696d3f6fb424cfbd46"));
             Assert(store.GetCatalog().SameVersions(bundled), "catálogo anterior não oculta a candidata de memória");
-            string newer = json.Replace("\"revision\": 5", "\"revision\": 6");
-            foreach (var changed in new[] { newer.Replace("refs/pull/70/head", "refs/pull/59/head"), newer.Replace(bundled.Candidate.Sha, GodotAdapter.Previous.Sha) })
+            string newer = json.Replace("\"revision\": 6", "\"revision\": 7");
+            foreach (var changed in new[] { newer.Replace("refs/pull/82/head", "refs/pull/59/head"), newer.Replace(bundled.Candidate.Sha, GodotAdapter.Previous.Sha) })
             {
                 Refuses(() => store.RefreshCatalog(bundled, () => changed, null), "incompatível");
                 store.Write("manifest.json", changed);
                 Assert(store.GetCatalog().SameVersions(bundled), "cache divergente recusado");
             }
             var cached = store.RefreshCatalog(bundled, unavailable, () => Response(0, newer));
-            Assert(cached.Revision == 6 && store.GetCatalog().Revision == 6, "catálogo autenticado válido em cache");
+            Assert(cached.Revision == 7 && store.GetCatalog().Revision == 7, "catálogo autenticado válido em cache");
             Refuses(() => store.RefreshCatalog(cached, () => json, null), "obsoleto");
-            Assert(store.GetCatalog().Revision == 6, "cache preservado após recusar rollback");
+            Assert(store.GetCatalog().Revision == 7, "cache preservado após recusar rollback");
             var report = new OwnerReport(new TestSession("minilife", bundled.Sandbox.Sha, "4.7.2.stable.fixture", 1,
                 false, Response(0)), 2, "");
             Assert(report.Destination.EndsWith("/pull/24") && report.Endpoint.EndsWith("/issues/24/comments")
@@ -300,11 +301,11 @@ namespace MiniMundos.Launcher
             using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("LauncherManifest")))
                 json = reader.ReadToEnd();
             Refuses(() => Catalog.Parse(json.Replace(catalog.Approved.Sha, "not-a-sha")), "SHA inválido");
-            Refuses(() => Catalog.Parse(json.Replace("refs/pull/70/head", "refs/heads/qualquer")), "referência");
+            Refuses(() => Catalog.Parse(json.Replace("refs/pull/82/head", "refs/heads/qualquer")), "referência");
             Refuses(() => Catalog.Parse(json.Replace("\"schema\": 2", "\"schema\": 3")), "Esquema do manifesto inválido.");
-            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 5", "\"revision\": 5, \"url\": \"file:///teste\"")), "Esquema");
-            store.Write("manifest.json", json.Replace("\"revision\": 5", "\"revision\": 6"));
-            Assert(store.GetCatalog().Revision == 6, "usuário lê o catálogo validado sem reinstalar");
+            Refuses(() => Catalog.Parse(json.Replace("\"revision\": 6", "\"revision\": 6, \"url\": \"file:///teste\"")), "Esquema");
+            store.Write("manifest.json", json.Replace("\"revision\": 6", "\"revision\": 7"));
+            Assert(store.GetCatalog().Revision == 7, "usuário lê o catálogo validado sem reinstalar");
 
             string[] values = { "", "pasta com espaços", @"C:\Pasta com espaços\", "com \"aspas\"", "\\\" literal", "a & b | c" };
             var probe = Native.Run(Self, Root, new[] { "--echo-args" }.Concat(values), 15, null);
