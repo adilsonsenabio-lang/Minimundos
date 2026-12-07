@@ -252,13 +252,17 @@ namespace MiniMundos.Launcher
         const string SocialSha = "6771b21e0e815d40d93b84696d3f6fb424cfbd46";
         const string SocialScene = "res://pilot/social/social.tscn";
         const string PersistentSha = "913e07f72ea1f5411089ab39a8c581ff0110d58d";
+        internal const string MultiSha = "990ca4a185f9d65a45c223f9f2d33daf78599a16";
+        const string MultiRef = "refs/pull/82/head";
+        internal static readonly Version Ring = new Version("Memória social e ambiental (PR #70)", "refs/pull/70/head", PersistentSha);
         internal static readonly Version Previous = new Version("Memória da dupla (PR #59)", "refs/pull/59/head", MemorySha);
         public string CacheFolder { get { return ".godot"; } }
 
         internal static Version FromHistory(string sha)
         {
             string reference = null;
-            if (sha == PersistentSha) reference = "refs/pull/70/head";
+            if (sha == PersistentSha) return Ring;
+            if (sha == MultiSha) reference = MultiRef;
             if (sha == MemorySha) return Previous;
             if (sha == SocialSha) reference = "refs/pull/50/head";
             return new Version(null, reference, sha);
@@ -273,7 +277,8 @@ namespace MiniMundos.Launcher
         {
             return game.Enabled && game.Id == "minimundos" && game.Project == "game" && version != null &&
                 ((version.Ref == Previous.Ref && version.Sha == MemorySha) ||
-                 (version.Ref == "refs/pull/70/head" && version.Sha == PersistentSha));
+                 (version.Ref == Ring.Ref && version.Sha == PersistentSha) ||
+                 (version.Ref == MultiRef && version.Sha == MultiSha));
         }
 
         public static IList<string> SessionArguments(GameProfile game, Version version, string project, RunMode mode)
@@ -285,7 +290,9 @@ namespace MiniMundos.Launcher
                 args.AddRange(new[] { "--windowed", "--always-on-top", "--resolution", "480x270", "--max-fps", "30" });
             if (mode == RunMode.HeadlessSmoke) args.AddRange(new[] { "--headless", "--quit-after", "10" });
             if (mode == RunMode.WindowSmoke) args.AddRange(new[] { "--quit-after", "180" });
-            if (CanCompanion(game, version)) args.Add(version.Sha == PersistentSha
+            if (CanCompanion(game, version) && version.Sha == MultiSha)
+                args.Add("res://pilot/multi_persistent/multi_persistent.tscn");
+            else if (CanCompanion(game, version)) args.Add(version.Sha == PersistentSha
                 ? "res://pilot/ring/ring_persistent.tscn" : "res://pilot/memory/memory.tscn");
             else if (IsSocial(game, version)) args.Add(SocialScene);
             return args;
@@ -312,6 +319,13 @@ namespace MiniMundos.Launcher
             var environment = new Dictionary<string, string> {
                 { "APPDATA", saves }, { "LOCALAPPDATA", cache }
             };
+            if (CanCompanion(game, version) && version.Sha == MultiSha)
+            {
+                ProjectPaths.RequirePlainPath(Path.GetPathRoot(store.Root), Path.Combine(saves, "Godot", "app_userdata", "MiniMundos", "minilife_multi_persistent_v1"));
+                ProjectPaths.RequirePlainPath(Path.GetPathRoot(store.Root), cache);
+                environment["MINIMUNDOS_LAUNCHER_ROOT"] = store.Root;
+                environment["MINIMUNDOS_LAUNCHER_SHA"] = version.Sha;
+            }
             var probe = Native.Run(godot, store.Root, new[] { "--version" }, 10, environment);
             string engineVersion = probe.Out.Text.ToString().Trim();
             if (probe.Code != 0 || !Regex.IsMatch(engineVersion, @"\A4\.\d+(?:\.\d+)?\.[\w.]+\z"))
@@ -546,6 +560,21 @@ namespace MiniMundos.Launcher
             return (Read(game.Id + "-history.txt") ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
         }
 
+        void RequireCompletedMultiMigration(GameProfile game, Version version)
+        {
+            if (game.Id != "minimundos" || version.Sha != GodotAdapter.MultiSha) return;
+            var receipt = Path.Combine(Root, "backup-par-70-para-82", "concluida.txt");
+            var target = Path.Combine(Root, "saves", game.Id, version.Sha, "Godot",
+                "app_userdata", "MiniMundos", "minilife_multi_persistent_v1");
+            var anchor = Path.GetPathRoot(Root);
+            ProjectPaths.RequirePlainPath(anchor, receipt);
+            ProjectPaths.RequirePlainPath(anchor, target);
+            var info = new FileInfo(receipt);
+            if (!info.Exists || info.Length != GodotAdapter.MultiSha.Length ||
+                File.ReadAllText(receipt, Encoding.ASCII) != GodotAdapter.MultiSha || !Directory.Exists(target))
+                throw new LauncherError("Migração incompleta. A #82 exige o recibo e o perfil de destino. Preserve os arquivos existentes.");
+        }
+
         public string Play(GameProfile game, Version version, bool rollback, Action<string> status, RunMode mode = RunMode.Normal, Action<TestSession> completed = null)
         {
             if (mode == RunMode.Companion && (rollback || !GodotAdapter.CanCompanion(game, version)))
@@ -560,6 +589,7 @@ namespace MiniMundos.Launcher
             }
             if (!game.Enabled || version == null || !Catalog.ValidSha(version.Sha))
                 throw new LauncherError("Versão indisponível.");
+            RequireCompletedMultiMigration(game, version);
             string git = Native.Find(null, "git.exe");
             if (git == null) throw new LauncherError("Git ausente no PATH. Configure o Git existente e reabra o launcher.");
             status("Verificando a cópia de teste… Se necessário, baixando do GitHub.");
