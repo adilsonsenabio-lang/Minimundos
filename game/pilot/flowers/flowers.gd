@@ -22,12 +22,15 @@ var tie_breaker := RandomNumberGenerator.new()
 func _init() -> void:
 	folder = FLOWERS_PROFILE
 
-func _ready() -> void:
+func profile_admitted() -> bool:
 	var synthetic := OS.get_environment("FLOWERS_TEST_ROOT").replace("\\", "/")
 	var roaming := OS.get_environment("APPDATA").replace("\\", "/")
 	var local := OS.get_environment("LOCALAPPDATA").replace("\\", "/")
-	if synthetic.is_empty() or roaming != synthetic.path_join("roaming") \
-			or local != synthetic.path_join("local") or not OS.get_user_data_dir().replace("\\", "/").begins_with(roaming + "/"):
+	return not synthetic.is_empty() and roaming == synthetic.path_join("roaming") \
+			and local == synthetic.path_join("local") and OS.get_user_data_dir().replace("\\", "/").begins_with(roaming + "/")
+
+func _ready() -> void:
+	if not profile_admitted():
 		push_error("Flores V1 exige o perfil sintético do roteiro Windows.")
 		set_physics_process(false)
 		queue_free()
