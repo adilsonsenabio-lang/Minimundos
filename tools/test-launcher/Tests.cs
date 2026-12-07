@@ -23,6 +23,7 @@ namespace MiniMundos.Launcher
                 RunCatalog();
                 RunCompanion();
                 CheckGodotMetadata();
+                CheckMultiMigrationGate();
                 if (args.Length == 0) Run();
                 return 0;
             }
@@ -32,6 +33,60 @@ namespace MiniMundos.Launcher
                 Environment.SetEnvironmentVariable("PATH", originalPath);
                 if (Path.DirectorySeparatorChar == '/') Directory.Delete(Root, true);
                 else Store.DeleteTemporaryTree(Root);
+            }
+        }
+
+        sealed class ReachedCheckout : Exception { }
+
+        static void CheckMultiMigrationGate()
+        {
+            var store = new Store(Path.Combine(Root, "multi-migration-gate"));
+            var game = GameProfile.All[0];
+            var multi = GodotAdapter.FromHistory(GodotAdapter.MultiSha);
+            var folder = Path.Combine(store.Root, "backup-par-70-para-82");
+            var receipt = Path.Combine(folder, "concluida.txt");
+            var saves = Path.Combine(store.Root, "saves");
+            var target = Path.Combine(saves, game.Id, multi.Sha, "Godot", "app_userdata",
+                "MiniMundos", "minilife_multi_persistent_v1");
+            Action<string> reached = _ => { throw new ReachedCheckout(); };
+            Action<bool> refusesBoth = empty => {
+                foreach (var mode in new[] { RunMode.Normal, RunMode.Companion })
+                    Refuses(() => store.Play(game, multi, false, reached, mode), "Migração incompleta");
+                Assert(!Directory.Exists(Path.Combine(store.Root, "versions")) &&
+                    !Directory.Exists(Path.Combine(store.Root, "cache")) && store.Read("engine.txt") == null,
+                    "recusa ocorre antes de checkout, cache e Godot");
+                if (empty) Assert(!Directory.Exists(saves), "recusa não cria o destino da migração");
+            };
+            using (store.Lock())
+            {
+                refusesBoth(true);                                      // Sem pasta de backup.
+                Directory.CreateDirectory(folder);
+                refusesBoth(true);                                      // Backup sem recibo.
+                File.WriteAllText(receipt, new string('0', 40));
+                refusesBoth(true);                                      // Recibo de outro SHA.
+                File.WriteAllText(receipt, multi.Sha + "\n");
+                refusesBoth(true);                                      // Recibo com bytes adicionais.
+                File.WriteAllText(receipt, multi.Sha);
+                refusesBoth(true);                                      // Recibo válido, destino ausente.
+                Directory.CreateDirectory(target);
+                string sentinel = Path.Combine(target, "sentinela.txt");
+                File.WriteAllText(sentinel, "preservar");
+                File.WriteAllText(receipt, new string('0', 40));
+                refusesBoth(false);                                     // Perfil ocupado com recibo inválido.
+                Assert(File.ReadAllText(sentinel) == "preservar", "a trava não altera o perfil existente");
+                store.Write(game.Id + "-history.txt", GodotAdapter.Ring.Sha + "\n" + multi.Sha);
+                Refuses(() => store.Play(game, null, true, reached), "Migração incompleta");
+                File.WriteAllText(receipt, multi.Sha);
+                foreach (var mode in new[] { RunMode.Normal, RunMode.Companion })
+                {
+                    try { store.Play(game, multi, false, reached, mode); }
+                    catch (ReachedCheckout) { continue; }
+                    throw new Exception("Recibo correto e destino devem liberar a verificação da cópia.");
+                }
+                File.WriteAllText(receipt, new string('0', 40));
+                try { store.Play(game, GodotAdapter.Ring, false, reached); }
+                catch (ReachedCheckout) { Console.WriteLine("PASS trava #82: 13 recusas, 3 passagens e nenhuma gravação no perfil."); return; }
+                throw new Exception("#70 deve continuar disponível.");
             }
         }
 

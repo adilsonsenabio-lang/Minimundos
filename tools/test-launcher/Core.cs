@@ -312,15 +312,6 @@ namespace MiniMundos.Launcher
             if (godot == null) throw new LauncherError("Godot ausente. Use Selecionar Godot para indicar um executável existente.");
             ProjectPaths.VerifyProject(project, game.IsSandbox);
             status("Verificando o executável Godot…");
-            if (CanCompanion(game, version) && version.Sha == MultiSha)
-            {
-                string archive = Path.Combine(store.Root, "backup-par-70-para-82");
-                string receipt = Path.Combine(archive, "concluida.txt");
-                ProjectPaths.RequirePlainPath(Path.GetPathRoot(store.Root), receipt);
-                if (Directory.EnumerateFileSystemEntries(store.Root, "backup-par-70-para-82").Any() &&
-                    (!File.Exists(receipt) || File.ReadAllText(receipt) != MultiSha))
-                    throw new LauncherError("Migração incompleta. Preserve a pasta de backup para inspeção.");
-            }
             var cache = store.Folder("cache", game.Id, version.Sha);
             var saves = store.Folder("saves", game.Id, version.Sha);
             if (game.IsSandbox)
@@ -569,6 +560,21 @@ namespace MiniMundos.Launcher
             return (Read(game.Id + "-history.txt") ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
         }
 
+        void RequireCompletedMultiMigration(GameProfile game, Version version)
+        {
+            if (game.Id != "minimundos" || version.Sha != GodotAdapter.MultiSha) return;
+            var receipt = Path.Combine(Root, "backup-par-70-para-82", "concluida.txt");
+            var target = Path.Combine(Root, "saves", game.Id, version.Sha, "Godot",
+                "app_userdata", "MiniMundos", "minilife_multi_persistent_v1");
+            var anchor = Path.GetPathRoot(Root);
+            ProjectPaths.RequirePlainPath(anchor, receipt);
+            ProjectPaths.RequirePlainPath(anchor, target);
+            var info = new FileInfo(receipt);
+            if (!info.Exists || info.Length != GodotAdapter.MultiSha.Length ||
+                File.ReadAllText(receipt, Encoding.ASCII) != GodotAdapter.MultiSha || !Directory.Exists(target))
+                throw new LauncherError("Migração incompleta. A #82 exige o recibo e o perfil de destino. Preserve os arquivos existentes.");
+        }
+
         public string Play(GameProfile game, Version version, bool rollback, Action<string> status, RunMode mode = RunMode.Normal, Action<TestSession> completed = null)
         {
             if (mode == RunMode.Companion && (rollback || !GodotAdapter.CanCompanion(game, version)))
@@ -583,6 +589,7 @@ namespace MiniMundos.Launcher
             }
             if (!game.Enabled || version == null || !Catalog.ValidSha(version.Sha))
                 throw new LauncherError("Versão indisponível.");
+            RequireCompletedMultiMigration(game, version);
             string git = Native.Find(null, "git.exe");
             if (git == null) throw new LauncherError("Git ausente no PATH. Configure o Git existente e reabra o launcher.");
             status("Verificando a cópia de teste… Se necessário, baixando do GitHub.");
