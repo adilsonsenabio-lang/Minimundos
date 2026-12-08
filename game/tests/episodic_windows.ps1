@@ -75,14 +75,19 @@ try {
             New-Item -ItemType Directory -Path $data -Force | Out-Null
             $decoy = Join-Path $testRoot 'decoy'
             New-Item -ItemType Directory -Path $decoy | Out-Null
-            New-Item -ItemType Junction -Path (Join-Path $data 'minilife_episodic_test_v1') -Target $decoy | Out-Null
+            New-Item -ItemType Junction -Path (Join-Path $data 'minilife_episodic_test_r3') -Target $decoy | Out-Null
             Invoke-Godot84 -LogName reject-junction -Options ($headless + $scene) -Expected $refused -ExitCode 2
             if (Get-ChildItem -LiteralPath $decoy -Force) { throw 'The rejected junction target was written.' }
             if (Get-ChildItem -LiteralPath $env:APPDATA -File -Recurse -Filter '*.json') {
                 throw 'A rejected launch wrote memory files.'
             }
-            foreach ($fixture in 'events', 'choices', 'writer', 'reader') {
-                if ($fixture -ne 'reader') { $testRoot = New-SyntheticProfile }
+            foreach ($fixture in 'events', 'choices', 'writer', 'reader', 'corrupt-reader', 'recovery-reader', 'capacity-writer', 'capacity-reader') {
+                if ($fixture -in @('events','choices','writer','capacity-writer')) { $testRoot = New-SyntheticProfile }
+                if ($fixture -eq 'corrupt-reader') {
+                    $episodeFile = Join-Path $env:APPDATA 'Godot/app_userdata/MiniMundos/minilife_episodic_test_r3/episodic_memory.json'
+                    if (-not (Test-Path -LiteralPath $episodeFile)) { throw 'Missing restored episodic file' }
+                    [IO.File]::WriteAllText($episodeFile, '{"version":1,"actors":false}')
+                }
                 Invoke-Godot84 -LogName $fixture -Options ($headless + @('--script', 'res://tests/episodic_smoke.gd', '--', $fixture)) -Expected "^$fixture PASS$"
             }
         }

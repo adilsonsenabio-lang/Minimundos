@@ -15,9 +15,9 @@ var active_generation := 0
 var queued_state := {}
 var flush_usec := 0
 
-func _init(folder: String) -> void:
+func _init(folder: String, profile_writer: int = -1) -> void:
 	storage = Storage.new(folder)
-	var owner := storage.acquire()
+	var owner := storage.acquire(profile_writer)
 	var loaded := storage.choose(storage.scan())
 	source = loaded.source
 	writable = owner and loaded.writable

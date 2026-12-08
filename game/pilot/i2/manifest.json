@@ -1,0 +1,10 @@
+{
+  "schema": "1",
+  "candidate": "minimundos-r3-i2-v1",
+  "mode": "synthetic-only",
+  "target": "windows-x86_64",
+  "entry": "res://pilot/i2/i2.tscn",
+  "profile": "minilife_i2_v1",
+  "root_prefix": "minimundos-i2-",
+  "dll_sha256": "c0bd98eefad5b95540ec4224b6cfcb24df1abf11126aa124e4d3264de71397b8"
+}

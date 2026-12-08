@@ -14,7 +14,13 @@ func _init(folder: String) -> void:
 	path = directory.path_join("memory.json")
 	lock_path = directory.path_join("writer.lock")
 
-func acquire() -> bool:
+var delegated_lock := false
+
+func acquire(profile_writer: int = -1) -> bool:
+	if profile_writer >= 0:
+		delegated_lock = true
+		owns_lock = profile_writer == 1
+		return owns_lock
 	if DirAccess.make_dir_recursive_absolute(directory) != OK:
 		return false
 	# A single CreateDirectory operation claims the namespace, including on Windows.
@@ -25,7 +31,7 @@ func release() -> Error:
 	if not owns_lock:
 		return OK
 	owns_lock = false
-	return DirAccess.remove_absolute(lock_path)
+	return OK if delegated_lock else DirAccess.remove_absolute(lock_path)
 
 func inspect(filename: String, expected_bytes := PackedByteArray()) -> Dictionary:
 	var dir := DirAccess.open(directory)

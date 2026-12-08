@@ -1,23 +1,18 @@
-# OWNER_TEST Windows — Memória episódica individual V1
-
-Use a worktree da Issue #84 e um executável local do Godot 4.7.2. O roteiro cria pastas temporárias exclusivas e abre duas sessões no mesmo perfil sintético. Use somente o comando abaixo para este aceite.
-
+# OWNER_TEST da candidata experimental R3 (Windows x64)
+Não abra a versão diária para este teste. Extraia o ZIP em uma pasta separada. Na raiz da pasta extraída:
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File game/tests/episodic_windows.ps1 -Godot 'C:\caminho\Godot_v4.7.2-stable_win64_console.exe' -Mode OwnerTest
+& ./game/tests/episodic_windows.ps1 -Godot "$HOME\Desktop\GAMES\Godot_v4.7.2-stable_win64_console.exe" -Mode OwnerTest
 ```
+Ajuste somente o caminho do Godot Console para o Godot 4.7.2, se necessário. As duas aberturas usam um único perfil novo, sintético e separado da R2. Nenhum save real é lido.
 
-1. Na primeira abertura, localize as linhas **Episódios (RAM)** de Acácia e Favo no painel da janela 480 × 270. O roteiro automatizado verifica o estado vazio antes do primeiro tick. Observe que os contadores passam a acompanhar as atividades de cada personagem.
-2. Toque nas flores quando uma visita estiver disponível. Após começar a aproximação, pressione **Esc**. Confira o resultado **interrompido** na linha do visitante e o peso floral na linha de preferências.
-3. Em outro momento, deixe uma visita às flores ou à argola terminar. Observe **concluído** no visitante e o valor contextual correspondente entre −0,020 e 0. Os valores na linha episódica mostram o desconto máximo para o contexto daquele momento, antes do piso de elegibilidade. Depois de quatro episódios mais recentes daquele personagem, a visita antiga sai da janela de influência.
-4. Para provocar uma recusa, aguarde o modo livre e toque em Favo enquanto Acácia descansa. Se houver um intervalo de convites ou uma visita em andamento, aguarde e tente no próximo período livre. Uma recusa efetiva aparece para os dois participantes. Compare o peso de Companhia antes e depois da recusa.
-5. Aguarde ao menos uma conclusão de Companhia, argola e flores. Anote os pesos V1 e feche a janela normalmente. Na segunda abertura, procure a origem **principal** para as três memórias e confira os pesos. Os contadores episódicos recomeçam; se a autonomia já tiver registrado uma atividade, confira o reset pré-tick com a fixture `reader`.
-6. Confirme que as duas linhas episódicas ficam dentro da janela e que a cena permanece responsiva enquanto a dupla se movimenta.
+1. Na primeira abertura, deixe Acácia e Favo completar uma visita e outras atividades. Anote contadores, último episódio e contexto de cada um depois que o painel indicar “salvo”. “Pendente” significa que as alterações em RAM ainda não foram confirmadas no disco. Não encerre à força num teste humano.
+2. Feche normalmente. O roteiro abre a segunda sessão no mesmo perfil. A origem deve ser “principal”. Compare os contadores, últimos episódios, contexto e pesos de Companhia, Argola e Flores antes de solicitar novas atividades. “Sem alterações” é normal até a primeira gravação da segunda sessão.
+3. Observe se há travadas enquanto os personagens concluem atividades. Relate o que viu como PASS/FAIL, separado das evidências automatizadas.
 
-## Verificações automatizadas
-
+QA automatizada reproduzível na raiz:
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File game/tests/episodic_windows.ps1 -Godot 'C:\caminho\Godot_v4.7.2-stable_win64_console.exe'
-powershell -NoProfile -ExecutionPolicy Bypass -File game/tests/episodic_windows.ps1 -Godot 'C:\caminho\Godot_v4.7.2-stable_win64_console.exe' -Mode Benchmark
+& ./r3-qa.ps1 -Mode Integrity
+& ./r3-qa.ps1 -Mode Visual
+& ./r3-qa.ps1 -Mode Benchmark -R2Zip "C:\caminho\MiniMundos_Persistencia_Episodica_R2.zip"
 ```
-
-O modo padrão cobre admissão e recusas de perfil, transições de episódios, descarte FIFO, escolha controlada e restauração entre dois processos. O benchmark alterna a cena da #82 e a cena episódica no mesmo checkout. Cada execução recebe um perfil novo. Os logs ficam nos diretórios temporários indicados pelo roteiro.
+O benchmark verifica o SHA da R2 antes de usá-la. Fechamento forçado, contenção e atraso simulado são exercitados apenas pelo roteiro automático em perfis e cópias descartáveis. Não execute a R3 como atualização, migração ou substituição do Launcher.
