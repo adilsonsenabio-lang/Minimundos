@@ -23,7 +23,7 @@ func _ready() -> void:
 		directory = directory.get_base_dir()
 	super()
 	environmental = EnvironmentalStorage.new(folder)
-	var owner := session.storage.owns_lock and environmental.acquire()
+	var owner := session.storage.owns_lock and environmental.acquire(profile_writer_gate())
 	var loaded := environmental.choose(environmental.scan())
 	source = loaded.source
 	writable = owner and loaded.writable
@@ -43,7 +43,9 @@ func remaining_wait(id: StringName) -> float:
 func snapshot_ring() -> Dictionary:
 	var ring_data := {}
 	for id in interests:
-		ring_data[String(id)] = {"weight": interests[id].weight, "wait_s": remaining_wait(id)}
+		var remaining: float = interests[id].next_reinforcement - active_seconds
+		var safe_wait: Variant = remaining_wait(id) if is_finite(remaining) else null
+		ring_data[String(id)] = {"weight": interests[id].weight, "wait_s": safe_wait}
 	return ring_data
 
 func _finish_visit(id: int, outcome: String) -> void:

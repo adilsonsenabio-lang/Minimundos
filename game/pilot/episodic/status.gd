@@ -9,7 +9,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if elapsed != 0.0 or not pilot.floral:
 		return
-	text += "\nEpisódios (RAM) · contexto argola/flores"
+	text += "\nEpisódios: %s · Gravação: %s" % [pilot.episode_source, pilot.episode_write_status()]
 	for id: StringName in pilot.episodes:
 		var memory: Pilot.Memory = pilot.episodes[id]
 		var last := memory.latest()

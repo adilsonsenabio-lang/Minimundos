@@ -41,3 +41,14 @@ func familiarity(action: StringName, target: StringName) -> float:
 		if episode.action == action and episode.target == target and episode.outcome == Outcome.COMPLETED:
 			return -MAX_CONTEXT * float(RECENT - age) / RECENT
 	return 0.0
+
+func snapshot() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for episode in _episodes:
+		rows.append({"order": episode.order, "action": String(episode.action), "target": String(episode.target),
+				"outcome": int(episode.outcome), "requested": episode.requested})
+	return rows
+
+func restore(restored: Array[Episode]) -> void:
+	_episodes.assign(restored)
+	_order = _episodes.back().order if not _episodes.is_empty() else 0

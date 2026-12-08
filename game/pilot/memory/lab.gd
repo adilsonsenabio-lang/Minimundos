@@ -5,8 +5,11 @@ var folder := "user://minilife_duo_v1"
 var session: Session
 var next_tie := 0
 
+func profile_writer_gate() -> int:
+	return -1 # Older pilots retain their own locking protocol.
+
 func _ready() -> void:
-	session = Session.new(folder)
+	session = Session.new(folder, profile_writer_gate())
 	for actor in actors:
 		actor.brain.memory = session.duo.profiles[actor.actor_id].memory
 		actor.connect("individual_completed", _individual_completed)

@@ -20,8 +20,9 @@ func run() -> void:
 	check(pilot84.session.storage.path.begins_with(profile + "/")
 			and pilot84.environmental.path.begins_with(profile + "/")
 			and pilot84.floral.path.begins_with(profile + "/"), "três arquivos no perfil exclusivo")
-	for memory in pilot84.episodes.values():
-		check(memory.count() == 0 and not memory.latest(), "episódios vazios antes do tick")
+	if args[0] in ["events", "choices", "writer", "capacity-writer"]:
+		for memory in pilot84.episodes.values():
+			check(memory.count() == 0 and not memory.latest(), "episódios vazios antes do tick")
 	pilot84.flower_cooldown = 200.0
 	var expected := OS.get_environment("FLOWERS_TEST_ROOT").path_join("expected.json")
 	match args[0]:
@@ -34,11 +35,13 @@ func run() -> void:
 			await write_three(expected)
 		"reader":
 			read_three(expected)
+		"capacity-writer", "capacity-reader", "corrupt-reader", "recovery-reader":
+			persistence_edges(args[0])
 		_:
 			check(false, "modo desconhecido")
 	pilot84.free()
 	for file in DirAccess.get_files_at(profile):
-		check(file.trim_suffix(".bak") in ["memory.json", "environmental_memory.json", "flower_memory.json"],
+		check(file.trim_suffix(".bak") in ["memory.json", "environmental_memory.json", "flower_memory.json", "episodic_memory.json", "profile-r3.lease"],
 				"somente arquivos V1: " + file)
 	print(args[0], " ", "PASS" if failures.is_empty() else failures.keys())
 	quit(0 if failures.is_empty() else 1)
@@ -97,8 +100,9 @@ func terminals() -> void:
 	check(pilot84.session.duo.profiles.princess.weight == 0.5
 			and pilot84.session.duo.profiles.pet.weight == 0.5, "recusa sem punição de peso")
 	var panel := pilot84.get_node("Diagnostics/Status") as Label
+	pilot84._flush_episodes()
 	panel.call("_process", 1.0)
-	check("Episódios (RAM)" in panel.text and "Acácia 2/32 · companhia recusado" in panel.text
+	check("Gravação: salvo" in panel.text and "Acácia 2/32 · companhia recusado" in panel.text
 			and "Favo 1/32" in panel.text, "diagnóstico individual após recusa")
 	favo.position = acacia.position + Vector3.RIGHT * 2.0
 	favo.wait_here()
@@ -178,19 +182,19 @@ func write_three(expected: String) -> void:
 			"conclusão floral real, gravou exatamente um reforço V1")
 	pilot84.notification(NOTIFICATION_APPLICATION_PAUSED)
 	pilot84.session.flush()
-	# Save canonical snapshots from the three stores after pause, without episodic state.
+	# Save snapshots from all four stores for the next process.
 	var out := FileAccess.open(expected, FileAccess.WRITE)
 	check(out != null, "snapshot sintético gravável")
 	if out:
-		out.store_string(JSON.stringify(three_snapshots(), "", true, true))
+		out.store_string(JSON.stringify(three_snapshots() + [episode_snapshot()], "", true, true))
 		out.close()
-	print("Três memórias V1 gravadas; episódios em RAM antes de fechar: ",
+	print("Três memórias V1 gravadas; episódios antes de fechar: ",
 			pilot84.episodes[&"princess"].count(), "/", pilot84.episodes[&"pet"].count())
 
 func read_three(expected: String) -> void:
 	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(expected))
-	check(saved is Array and saved.size() == 3, "snapshot sintético disponível")
-	if saved is Array and saved.size() == 3:
+	check(saved is Array and saved.size() == 4, "snapshot sintético disponível")
+	if saved is Array and saved.size() == 4:
 		check(saved[0] == three_snapshots()[0], "restauração social integral")
 		for i in [1, 2]:
 			var actual: Dictionary = three_snapshots()[i]
@@ -199,9 +203,45 @@ func read_three(expected: String) -> void:
 						"peso e espera V1 restaurados %d/%s" % [i, id])
 	check(pilot84.active_seconds == 0.0 and pilot84.session.source == "principal"
 			and pilot84.source == "principal" and pilot84.flower_source == "principal", "três principais pré-tick")
-	for id in pilot84.episodes:
-		check(pilot84.contextual_visit_score(0.60, id, &"flowers", false) == 0.60, "sem contribuição após reinício")
-	print("Reinício pré-tick: três principais V1 recuperados; episódios e contexto zerados.")
+	check(pilot84.episode_source == "principal" and saved is Array and saved.size() == 4 and saved[3] == JSON.parse_string(JSON.stringify(episode_snapshot())),
+			"all episode fields restored before tick")
+	check(is_equal_approx(pilot84.contextual_visit_score(0.60, &"princess", &"flowers", false), 0.58),
+			"recent familiarity restored")
+	print("Three V1 stores and episode histories restored before tick.")
 
 func three_snapshots() -> Array:
 	return [snapshots(pilot84)[0], pilot84.snapshot_ring(), pilot84.snapshot_flowers()]
+
+func episode_snapshot() -> Dictionary:
+	var result := {}
+	for id in pilot84.episodes:
+		result[String(id)] = pilot84.episodes[id].snapshot()
+	return result
+
+func persistence_edges(mode: String) -> void:
+	var memory = pilot84.episodes[&"princess"]
+	var other = pilot84.episodes[&"pet"]
+	match mode:
+		"capacity-writer":
+			for i in 40:
+				pilot84._individual_completed(&"princess", "rest")
+			pilot84._individual_completed(&"pet", "explore")
+			check(memory.count() == 32 and memory._episodes.front().order == 9 and memory.latest().order == 40,
+					"FIFO local")
+		"capacity-reader":
+			check(memory.count() == 32 and memory._episodes.front().order == 9
+					and memory.latest().order == 40 and other.count() == 1 and pilot84.active_seconds == 0,
+					"FIFO and independence after restart")
+			pilot84._individual_completed(&"princess", "explore")
+			check(memory.latest().order == 41, "sequence continues")
+		"corrupt-reader":
+			check(pilot84.episode_source == "arquivo inválido" and memory.count() == 0 and other.count() == 0,
+					"invalid file yields empty histories")
+			check(pilot84.session.source == "principal" and pilot84.source == "principal"
+					and pilot84.flower_source == "principal", "all three original stores recovered")
+			pilot84._individual_completed(&"pet", "rest")
+			pilot84._flush_episodes()
+			check(pilot84.episode_write_status() == "salvo", "write recovers after invalid file")
+		"recovery-reader":
+			check(memory.count() == 0 and other.count() == 1 and pilot84.episode_source == "principal",
+					"recovered file survives restart")

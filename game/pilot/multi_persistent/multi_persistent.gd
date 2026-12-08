@@ -46,7 +46,7 @@ func _ready() -> void:
 	if is_queued_for_deletion() or not environmental:
 		return
 	floral = FlowerStorage.new(folder)
-	var owner := session.writable and writable and session.storage.owns_lock and environmental.owns_lock and floral.acquire()
+	var owner := session.writable and writable and session.storage.owns_lock and environmental.owns_lock and floral.acquire(profile_writer_gate())
 	var loaded := floral.choose(floral.scan())
 	flower_writable = owner and loaded.writable
 	flower_source = loaded.source
@@ -63,7 +63,9 @@ func _ready() -> void:
 func snapshot_flowers() -> Dictionary:
 	var current := {}
 	for id in flower_interests:
-		current[String(id)] = {"weight": flower_interests[id].weight, "wait_s": flower_wait(id)}
+		var remaining: float = flower_interests[id].next_reinforcement - active_seconds
+		var safe_wait: Variant = clampf(remaining, 0.0, REINFORCEMENT_INTERVAL) if is_finite(remaining) else null
+		current[String(id)] = {"weight": flower_interests[id].weight, "wait_s": safe_wait}
 	return current
 
 func finish_flower_visit(id: int, outcome: String) -> void:
