@@ -1,0 +1,25 @@
+test_01_fixtures (test_lab.LabTest.test_01_fixtures) ... ok
+test_02_same_activity_distinct (test_lab.LabTest.test_02_same_activity_distinct) ... ok
+test_03_memory_makes_difference (test_lab.LabTest.test_03_memory_makes_difference) ... ok
+test_04_invented_memory (test_lab.LabTest.test_04_invented_memory) ... ok
+test_05_cross_actor (test_lab.LabTest.test_05_cross_actor) ... ok
+test_06_wrong_activity (test_lab.LabTest.test_06_wrong_activity) ... ok
+test_07_ambiguous_id (test_lab.LabTest.test_07_ambiguous_id) ... ok
+test_08_fabricated_observation (test_lab.LabTest.test_08_fabricated_observation) ... ok
+test_09_need_not_overridden (test_lab.LabTest.test_09_need_not_overridden) ... ok
+test_10_acceptance_not_a_field (test_lab.LabTest.test_10_acceptance_not_a_field) ... ok
+test_11_free_text_rejected (test_lab.LabTest.test_11_free_text_rejected) ... ok
+test_12_invalid_json_fallback (test_lab.LabTest.test_12_invalid_json_fallback) ... ok
+test_13_duplicate_key (test_lab.LabTest.test_13_duplicate_key) ... ok
+test_14_size (test_lab.LabTest.test_14_size) ... ok
+test_15_invalid_types (test_lab.LabTest.test_15_invalid_types) ... ok
+test_16_invalid_actor (test_lab.LabTest.test_16_invalid_actor) ... ok
+test_17_separate_prompts (test_lab.LabTest.test_17_separate_prompts) ... ok
+test_18_fallback_no_recall (test_lab.LabTest.test_18_fallback_no_recall) ... ok
+test_19_liking_not_erased (test_lab.LabTest.test_19_liking_not_erased) ... ok
+test_20_uncertain_need_not_overstated (test_lab.LabTest.test_20_uncertain_need_not_overstated) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.001s
+
+OK

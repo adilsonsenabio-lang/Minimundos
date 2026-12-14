@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/ring/ring_persistent.tscn" id="base"]
+[ext_resource type="Script" path="res://pilot/personality/personality.gd" id="pilot"]
+[ext_resource type="Script" path="res://pilot/personality/status.gd" id="status"]
+
+[node name="Personality" instance=ExtResource("base")]
+script = ExtResource("pilot")
+
+[node name="Status" parent="Diagnostics" index="0"]
+theme_override_font_sizes/font_size = 15
+script = ExtResource("status")
