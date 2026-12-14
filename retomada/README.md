@@ -27,3 +27,5 @@ Checkpoint de desenvolvimento, não versão diária nem lançamento. As cópias 
 - **Android**: a prévia pode ser testada com toque. Híbrida real no aparelho exige o modelo local integrado, provedor online opcional e ensaio em aparelho, sem credencial no cliente.
 - **Segurança da migração**: diária #82 (`990ca4a`), Launcher #83 e saves continuam intactos. Não distribui credenciais, dados de jogador, binários de terceiros, caches ou modelos. As worktrees históricas continuam no Git; não são a base ativa do trabalho em casa.
 
+
+[Inventário e critérios da varredura](VARREDURA.md).
