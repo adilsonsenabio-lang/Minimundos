@@ -16,3 +16,8 @@ A diária #82, o Launcher #83, os saves reais e as chaves não fazem parte deste
 - [MiniMundos-Reencontro-Argola-P0.zip](zip/MiniMundos-Reencontro-Argola-P0.zip) — 1D37E0C5F9ACA806DEFA9A62B54B9864E07C79AF81AFCBF4B567A142B8A55B26
 - [MiniMundos-Mirante-Vivo-Favo-R1.zip](zip/MiniMundos-Mirante-Vivo-Favo-R1.zip) — 050DF78449745616C3B048C4B1707895A6E16F7E48546ED9CBA58FEBE341A502
 - [MiniMundos-Mirante-Vivo-P0-Experimental.zip](zip/MiniMundos-Mirante-Vivo-P0-Experimental.zip) — 09E56A54D08A7DCC005512680E5CC2A342F93753FAAB5F6E01D40F0968250A33
+
+### Protótipos anteriores de convites e bola
+
+- [MiniMundos-Convite-da-Acacia-Windows.zip](zip/MiniMundos-Convite-da-Acacia-Windows.zip) | C7EB37625CE319B5B5648E848E4FAE7862B93531031F45B03DCD42DFF1EE0DB4
+- [MiniMundos-Convites-Acacia-e-Favo-Windows.zip](zip/MiniMundos-Convites-Acacia-e-Favo-Windows.zip) | 28CDE4C35CB6859572E985B0DBD1D077A32B09A3AFB8D9DEBCCAA65DB64EBE5D
