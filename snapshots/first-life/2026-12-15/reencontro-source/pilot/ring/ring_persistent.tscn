@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pilot/ring/ring_learning.tscn" id="play"]
+[ext_resource type="Script" path="res://pilot/ring/ring_persistent.gd" id="learning"]
+[ext_resource type="Script" path="res://pilot/ring/ring_persistent_status.gd" id="status"]
+
+[node name="RingPersistent" instance=ExtResource("play")]
+script = ExtResource("learning")
+
+[node name="Status" parent="Diagnostics" index="0"]
+script = ExtResource("status")

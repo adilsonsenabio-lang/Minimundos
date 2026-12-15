@@ -1,0 +1,439 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/memory_bubbles_p0.gd" id="memory_p0"]
+
+[ext_resource type="Script" path="res://world/p31_diagnostic.gd" id="reflect31"]
+[ext_resource type="Script" path="res://world/first_life_runtime.gd" id="life"]
+[ext_resource type="Script" path="res://world/island_actor.gd" id="actor"]
+[ext_resource type="PackedScene" path="res://pilot/acacia_actor.tscn" id="acacia"]
+[ext_resource type="PackedScene" path="res://pilot/favo_actor.tscn" id="favo"]
+[ext_resource type="PackedScene" path="res://pilot/ring/ring_prop.tscn" id="ring"]
+[ext_resource type="PackedScene" path="res://pilot/flowers/flower_bed.tscn" id="flowers"]
+[ext_resource type="Script" path="res://pilot/social/tap.gd" id="tap"]
+
+[ext_resource type="Script" path="res://world/request_feedback.gd" id="feedback"]
+
+[sub_resource type="CylinderShape3D" id="ring_pick"]
+height = 0.2
+radius = 0.38
+
+[sub_resource type="SphereShape3D" id="place"]
+radius = 0.65
+
+[sub_resource type="StyleBoxFlat" id="invite_style"]
+bg_color = Color(0.99, 0.975, 0.921, 1)
+border_color = Color(0.70, 0.67, 0.52, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+shadow_color = Color(0.10, 0.17, 0.13, 0.23)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="acacia_normal"]
+bg_color = Color(0.91, 0.86, 0.955, 1)
+border_color = Color(0.69, 0.58, 0.77, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="acacia_hover"]
+bg_color = Color(0.96, 0.91, 0.99, 1)
+border_color = Color(0.69, 0.58, 0.77, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="acacia_pressed"]
+bg_color = Color(0.84, 0.76, 0.92, 1)
+border_color = Color(0.69, 0.58, 0.77, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="favo_normal"]
+bg_color = Color(0.995, 0.917, 0.69, 1)
+border_color = Color(0.76, 0.61, 0.32, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="favo_hover"]
+bg_color = Color(1, 0.958, 0.80, 1)
+border_color = Color(0.76, 0.61, 0.32, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="favo_pressed"]
+bg_color = Color(0.96, 0.859, 0.55, 1)
+border_color = Color(0.76, 0.61, 0.32, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="auto_normal"]
+bg_color = Color(0.865, 0.928, 0.848, 1)
+border_color = Color(0.57, 0.69, 0.53, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="auto_hover"]
+bg_color = Color(0.92, 0.972, 0.905, 1)
+border_color = Color(0.57, 0.69, 0.53, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="auto_pressed"]
+bg_color = Color(0.75, 0.87, 0.76, 1)
+border_color = Color(0.57, 0.69, 0.53, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="close_normal"]
+bg_color = Color(0.96, 0.937, 0.865, 1)
+border_color = Color(0.75, 0.72, 0.60, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="close_hover"]
+bg_color = Color(1, 0.965, 0.90, 1)
+border_color = Color(0.75, 0.72, 0.60, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="close_pressed"]
+bg_color = Color(0.895, 0.87, 0.78, 1)
+border_color = Color(0.75, 0.72, 0.60, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+
+[sub_resource type="StyleBoxFlat" id="invite_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_color = Color(0.27, 0.38, 0.28, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_left = 11
+corner_radius_bottom_right = 11
+draw_center = false
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+
+[sub_resource type="StyleBoxFlat" id="diagnostic_style"]
+bg_color = Color(0.10, 0.19, 0.16, 0.96)
+border_color = Color(0.54, 0.65, 0.47, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[node name="MiniLife" type="Node3D"]
+script = ExtResource("life")
+
+[node name="Acacia" parent="." instance=ExtResource("acacia")]
+position = Vector3(-1.4, 0.02, 0.6)
+collision_layer = 2
+collision_mask = 11
+script = ExtResource("actor")
+terrain_path = NodePath("../../Terrain")
+
+[node name="Favo" parent="." instance=ExtResource("favo")]
+position = Vector3(0.25, 0.02, 0.85)
+collision_layer = 2
+collision_mask = 11
+script = ExtResource("actor")
+terrain_path = NodePath("../../Terrain")
+company = 0.74
+
+[node name="Ring" parent="." instance=ExtResource("ring")]
+position = Vector3(1.35, 0.02, -0.6)
+
+[node name="Pick" type="Area3D" parent="Ring"]
+position = Vector3(0, 0.1, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Ring/Pick"]
+shape = SubResource("ring_pick")
+
+[node name="RingFeedback" type="Label3D" parent="Ring"]
+position = Vector3(0, 0.58, 0)
+visible = false
+billboard = 1
+text = "Argola"
+font_size = 40
+
+[node name="FlowerBed" parent="." instance=ExtResource("flowers")]
+position = Vector3(-2.75, 0, -2.55)
+collision_layer = 2
+collision_mask = 3
+
+[node name="RestPick" type="Area3D" parent="."]
+position = Vector3(-6.09, 0.28, -3.67)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="RestPick"]
+shape = SubResource("place")
+
+[node name="ExplorePick" type="Area3D" parent="."]
+position = Vector3(6.76, 0.42, 2.96)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="ExplorePick"]
+shape = SubResource("place")
+
+[node name="Tap" type="Node" parent="."]
+script = ExtResource("tap")
+reset_control = NodePath("../../Interface/ResetCamera")
+modal_control = NodePath("../Status/InvitePicker")
+local_overlay = NodePath("../Status/SimulatedReflection")
+
+[node name="Feedback" type="Label3D" parent="."]
+visible = false
+billboard = 1
+text = "Companhia"
+font_size = 40
+
+[node name="Status" type="CanvasLayer" parent="."]
+
+[node name="Request" type="Label" parent="Status"]
+offset_left = 20
+offset_top = 16
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.19, 1)
+
+[node name="RequestBadge" type="Control" parent="Status"]
+mouse_filter = 2
+script = ExtResource("feedback")
+
+[node name="EmotionDiagnostic" type="Label" parent="Status"]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -12.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.96, 0.88, 1)
+theme_override_constants/line_spacing = 1
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("diagnostic_style")
+
+[node name="InvitePicker" type="PanelContainer" parent="Status"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -196.0
+offset_right = 196.0
+offset_top = 15.0
+grow_horizontal = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("invite_style")
+
+[node name="Row" type="VBoxContainer" parent="Status/InvitePicker"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Eyebrow" type="Label" parent="Status/InvitePicker/Row"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.33, 0.40, 0.28, 1)
+theme_override_font_sizes/font_size = 12
+text = "✦  C O N V I T E   D A   I L H A  ✦"
+
+[node name="Prompt" type="Label" parent="Status/InvitePicker/Row"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.16, 0.25, 0.18, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="Choices" type="HBoxContainer" parent="Status/InvitePicker/Row"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Acacia" type="Button" parent="Status/InvitePicker/Row/Choices"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_focus_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_hover_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_pressed_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_styles/focus = SubResource("invite_focus")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("acacia_normal")
+theme_override_styles/hover = SubResource("acacia_hover")
+theme_override_styles/pressed = SubResource("acacia_pressed")
+text = "Acácia"
+tooltip_text = "Convidar só Acácia"
+
+[node name="Favo" type="Button" parent="Status/InvitePicker/Row/Choices"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_focus_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_hover_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_pressed_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_styles/focus = SubResource("invite_focus")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("favo_normal")
+theme_override_styles/hover = SubResource("favo_hover")
+theme_override_styles/pressed = SubResource("favo_pressed")
+text = "Favo"
+tooltip_text = "Convidar só Favo"
+
+[node name="Automatic" type="Button" parent="Status/InvitePicker/Row/Choices"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_focus_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_hover_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_pressed_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_styles/focus = SubResource("invite_focus")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("auto_normal")
+theme_override_styles/hover = SubResource("auto_hover")
+theme_override_styles/pressed = SubResource("auto_pressed")
+text = "Automático"
+tooltip_text = "O jogo escolhe quem está mais disposto"
+
+[node name="Cancel" type="Button" parent="Status/InvitePicker/Row/Choices"]
+custom_minimum_size = Vector2(40, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_focus_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_hover_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_colors/font_pressed_color = Color(0.19, 0.24, 0.19, 1)
+theme_override_styles/focus = SubResource("invite_focus")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("close_normal")
+theme_override_styles/hover = SubResource("close_hover")
+theme_override_styles/pressed = SubResource("close_pressed")
+text = "×"
+tooltip_text = "Fechar sem convidar"
+
+
+[node name="SimulatedReflection" type="PanelContainer" parent="Status"]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -354.0
+offset_right = -12.0
+offset_top = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("reflect31")
+
+
+[connection signal="tapped" from="Tap" to="." method="queue_tap"]
+
+[node name="MemoryBubblesP0" type="CanvasLayer" parent="."]
+script = ExtResource("memory_p0")

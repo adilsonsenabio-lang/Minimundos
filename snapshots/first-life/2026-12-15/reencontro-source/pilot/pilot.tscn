@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/island.tscn" id="island"]
+[ext_resource type="PackedScene" path="res://pilot/acacia_actor.tscn" id="a"]
+[ext_resource type="PackedScene" path="res://pilot/favo_actor.tscn" id="f"]
+[ext_resource type="Script" path="res://pilot/pilot.gd" id="pause"]
+
+[node name="Pilot" type="Node3D"]
+script = ExtResource("pause")
+
+[node name="Island" parent="." instance=ExtResource("island")]
+
+[node name="Acacia" parent="." instance=ExtResource("a")]
+position = Vector3(-1.2, 0.06, 0)
+
+[node name="Favo" parent="." instance=ExtResource("f")]
+position = Vector3(1.2, 0.06, 0)

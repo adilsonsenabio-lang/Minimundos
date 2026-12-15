@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_foundation"]
+background_mode = 1
+background_color = Color(0.47, 0.64, 0.72, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.81, 0.87, 1, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.39, 0.66, 0.44, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Mesh_ground"]
+material = SubResource("Material_ground")
+top_radius = 3.4
+bottom_radius = 2.9
+height = 0.55
+radial_segments = 24
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="Material_marker"]
+albedo_color = Color(0.95, 0.66, 0.42, 1)
+roughness = 1.0
+
+[sub_resource type="PrismMesh" id="Mesh_marker"]
+material = SubResource("Material_marker")
+size = Vector3(0.9, 1.1, 0.7)
+
+[node name="Foundation" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_foundation")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -32, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 6.5, 9)
+rotation_degrees = Vector3(-36, 0, 0)
+projection = 1
+current = true
+size = 9.5
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.275, 0)
+mesh = SubResource("Mesh_ground")
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 0.55, -0.35)
+rotation_degrees = Vector3(0, 28, 0)
+mesh = SubResource("Mesh_marker")

@@ -1,0 +1,18 @@
+{
+  "favo": {
+    "both": "Hoje brinquei com a bola outra vez. Essa eu já conhecia! Da outra vez, o que ficou foi uma sensação de alegria. Gostei de lembrar disso!",
+    "local": "Brinquei com a bola. Agora fiquei curioso! Gostei de lembrar disso!",
+    "local_visible": true,
+    "native": "Brinquei com a bola. Agora fiquei curioso!",
+    "online": "Hoje brinquei com a bola outra vez. Essa eu já conhecia! Da outra vez, o que ficou foi uma sensação de alegria.",
+    "recall_visible": true
+  },
+  "acacia": {
+    "both": "Quando brinquei com a bola, lembrei que já tinha vivido algo parecido. Da outra vez, o que ficou foi uma sensação de alegria. Quero guardar esse detalhe.",
+    "local": "Fiquei pensando no que reparei quando brinquei com a bola. Agora estou com muita curiosidade. Quero guardar esse detalhe.",
+    "local_visible": true,
+    "native": "Fiquei pensando no que reparei quando brinquei com a bola. Agora estou com muita curiosidade.",
+    "online": "Quando brinquei com a bola, lembrei que já tinha vivido algo parecido. Da outra vez, o que ficou foi uma sensação de alegria.",
+    "recall_visible": true
+  }
+}
