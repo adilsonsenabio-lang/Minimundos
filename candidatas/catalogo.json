@@ -2,6 +2,15 @@
   "schema": 1,
   "candidates": [
     {
+      "id": "first-life-agua-viva-p1",
+      "title": "First Life: Água Viva P1",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-Agua-Viva-P1-Win64.zip",
+      "sha256": "14100160a0926a1696cbc3c058c3ba3dffff8cea0886618062db44466ead4b1c",
+      "launcher": "MiniMundos-Agua-Viva-P1-Win64/JOGAR-Ilha-Viva.cmd",
+      "modified_at": "2026-12-17T17:04:26-03:00",
+      "group": "recent"
+    },
+    {
       "id": "first-life-avisos-de-teclas",
       "title": "First Life: Avisos de Teclas",
       "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-Autonomia-Cooperativa-Avisos-de-Teclas-Win64.zip",
