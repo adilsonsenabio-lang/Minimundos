@@ -2,6 +2,15 @@
   "schema": 1,
   "candidates": [
     {
+      "id": "first-life-avisos-de-teclas",
+      "title": "First Life: Avisos de Teclas",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-Autonomia-Cooperativa-Avisos-de-Teclas-Win64.zip",
+      "sha256": "44a1374362c91cbc320b7bee0dd66f27b3249c570e0e6923c1d22fdaacdf1ed7",
+      "launcher": "MiniMundos-Autonomia-Cooperativa-Avisos-de-Teclas-Win64/JOGAR-Ilha-Viva.cmd",
+      "modified_at": "2026-12-17T16:55:36-03:00",
+      "group": "recent"
+    },
+    {
       "id": "autonomia-cooperativa-dentes-de-leao",
       "title": "First Life: Autonomia Cooperativa - Dentes-de-Leão",
       "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-Autonomia-Cooperativa-DenteDeLeao-Win64.zip",
