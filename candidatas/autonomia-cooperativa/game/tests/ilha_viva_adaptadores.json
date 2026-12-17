@@ -1,0 +1,15 @@
+[
+  {"channel":"local","body":{"version":1,"ticket":"manha-1","tone":"sereno"},"expected":"aceito","value":"sereno"},
+  {"channel":"local","body":{"version":1,"ticket":"manha-1","tone":"sereno","text":"texto externo"},"expected":"formato","value":"breve"},
+  {"channel":"local","body":{"version":1,"ticket":"manha-1","tone":"longo"},"expected":"tom_incompatível","value":"breve"},
+  {"channel":"local","actor":"pet","body":{"version":1,"ticket":"manha-1","tone":"sereno"},"expected":"tom_incompatível","value":"breve"},
+  {"channel":"online","body":{"version":1,"ticket":"manha-1","id":"ball"},"expected":"aceito","value":"ball"},
+  {"channel":"online","new_eligible":["explore"],"body":{"version":1,"ticket":"manha-1","id":"ball"},"expected":"id_inelegível","value":"explore"},
+  {"channel":"online","new_eligible":["explore","rest"],"body":{"version":1,"ticket":"manha-1","id":"rest"},"expected":"id_inelegível","value":"explore"},
+  {"channel":"online","body":{"version":1,"ticket":"another-run","id":"ball"},"expected":"formato","value":"explore"},
+  {"channel":"online","body":{"version":1,"ticket":"manha-1","id":"ball"},"blocked":true,"expected":"necessidade_ou_ocupação","value":"explore"},
+  {"channel":"online","body":{"version":1,"ticket":"manha-1","id":"ball"},"now":3000,"expected":"expirado","value":"explore"},
+  {"channel":"online","body":{"version":1,"ticket":"manha-1","id":"ball"},"new_revision":8,"expected":"contexto_mudou","value":"explore"},
+  {"channel":"online","raw":"","expected":"ausente","value":"explore"},
+  {"channel":"online","raw":"{","expected":"formato","value":"explore"}
+]

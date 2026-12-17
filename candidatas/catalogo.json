@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "candidates": [
+    {
+      "id": "autonomia-cooperativa-win64",
+      "title": "First Life: Autonomia Cooperativa (Windows x64)",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-Autonomia-Cooperativa-Win64.zip",
+      "sha256": "616eb5ad80b614b5a1979bda8e587aaa8aeac8c2c6a14e68beae82ec4b3b74f8",
+      "launcher": "MiniMundos-Autonomia-Cooperativa-Win64/JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "first-life-autonomia-01-windows",
+      "title": "First Life Autonomia 01 Windows",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/First-Life-Autonomia-01-Windows.zip",
+      "sha256": "d9521cdb1cff5c061feedd64e58180b9d8c235b81718e50d5b673e219ea30fc3",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "first-life-gramado-4f-e-fps-windows",
+      "title": "First Life Gramado 4F e FPS Windows",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/First-Life-Gramado-4F-e-FPS-Windows.zip",
+      "sha256": "1f7aa6b1faee9eb8addaf28afe38c1c6a60899cbda1ad607d6c100e05ea7fbd0",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "first-life-gramado-fino-windows",
+      "title": "First Life Gramado Fino Windows",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/First-Life-Gramado-Fino-Windows.zip",
+      "sha256": "645c9e50eabf4c4bad5e4f257cc27a98167a53d302144aa99420522e0d510720",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "first-life-gramado-verde-claro-windows",
+      "title": "First Life Gramado Verde Claro Windows",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/First-Life-Gramado-Verde-Claro-Windows.zip",
+      "sha256": "a0c3753d766627f35416dc8cae3547b04768812ae4c31fb495f404ab319c6be1",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "first-life-gramado-vivo-e-convites-windows",
+      "title": "First Life Gramado Vivo e Convites Windows",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/First-Life-Gramado-Vivo-e-Convites-Windows.zip",
+      "sha256": "e4cd8112a000afd9e4b9461f16fc7c038659db824db74eb622cee27900732b74",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "first-life-visual-integrada-windows",
+      "title": "First Life Visual Integrada Windows",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/First-Life-Visual-Integrada-Windows.zip",
+      "sha256": "a102613ca169fd7808e232c2d7bb7c3b29e2dcee63aacb2c585feef08ac4038d",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p1-ilha-viva",
+      "title": "First Life P1 Ilha Viva",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P1-Ilha-Viva.zip",
+      "sha256": "a56a689fc4621e5d39432bd3a138ae0ce073905f966363b9813149b4a463861c",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p2-companhia-sem-cartao",
+      "title": "First Life P2 Companhia sem Cartao",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P2-Companhia-sem-Cartao.zip",
+      "sha256": "04048fa5fe6c322f94aadb4d1780195ccd0c9b84dc7ff06312c70a82ab55ee86",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p2-ilha-expandida",
+      "title": "First Life P2 Ilha Expandida",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P2-Ilha-Expandida.zip",
+      "sha256": "bcda0f2ad9adb5356b2400d5d722d0ab13823fdc975e716fea8018c78f4468ec",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p3-exploracao-viva",
+      "title": "First Life P3 Exploracao Viva",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P3-Exploracao-Viva.zip",
+      "sha256": "c903378b3eb97d934c48a6e96131fb0c2d5a56bad41d1757e6d987c151dfdd5f",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p3-movimento-e-personalidade-viva",
+      "title": "First Life P3 Movimento e Personalidade Viva",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P3-Movimento-e-Personalidade-Viva.zip",
+      "sha256": "f857e34f909524efe7a5c0d0813d72776fc2f508f21625d349cec5c4c702aef0",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p4-momentos-que-encantam",
+      "title": "First Life P4 Momentos que Encantam",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P4-Momentos-que-Encantam.zip",
+      "sha256": "6541e7a24db8c70438d32d94f00655ec0657eea7012ae0d99a4c98c7d1908a0a",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p5-interacoes-a-vista",
+      "title": "First Life P5 Interacoes a Vista",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P5-Interacoes-a-Vista.zip",
+      "sha256": "d5ab990374c1312146fca5b70f612e8e6f010a0a2bef48152a6acce6edc2dafc",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p6-memorias-de-companhia",
+      "title": "First Life P6 Memorias de Companhia",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P6-Memorias-de-Companhia.zip",
+      "sha256": "a969f081e4d0ef896020315bdf05feac2b88f63854918f07fdd46a1f351e6497",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p7-vontades-a-vista",
+      "title": "First Life P7 Vontades a Vista",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P7-Vontades-a-Vista.zip",
+      "sha256": "33bf8dc2bb351b793f818cecddac2ceaa7969772a5c5b1a4fbd5fe8030aa3ac0",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-p71-convites",
+      "title": "First Life P71 Convites",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-P71-Convites.zip",
+      "sha256": "b5cd2ed6349b652c7560b6ea48ac36370f75aad951806f1691372ce92f195a9e",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-first-life-primeiros-minutos-p1",
+      "title": "First Life Primeiros Minutos P1",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-First-Life-Primeiros-Minutos-P1.zip",
+      "sha256": "c730b4fa496db46c3cfc0c72d0e5f6dae6bba6e366c25c3ebe67c436e0187bcd",
+      "launcher": "JOGAR-Ilha-Viva.cmd"
+    },
+    {
+      "id": "minimundos-mirante-vivo-favo-r1",
+      "title": "Mirante Vivo Favo R1",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-Mirante-Vivo-Favo-R1.zip",
+      "sha256": "050df78449745616c3b048c4b1707895a6e16f7e48546ed9cba58febe341a502",
+      "launcher": "JOGAR-Mirante.cmd"
+    }
+  ]
+}
