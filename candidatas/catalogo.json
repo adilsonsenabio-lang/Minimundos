@@ -2,13 +2,22 @@
   "schema": 1,
   "candidates": [
     {
+      "id": "first-life-cumulativa-r3",
+      "title": "First Life Cumulativa R3 - Arremesso",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/FirstLife-Cumulativa-R3-Arremesso-Win64.zip",
+      "sha256": "d94a37d3428109592d5b81950151fc9fd62ac7c577f7fd193961b4eddfbbca06",
+      "launcher": "FirstLife-R3/JOGAR-Ciclo.cmd",
+      "modified_at": "2026-12-18T10:53:52-03:00",
+      "group": "recent"
+    },
+    {
       "id": "first-life-cumulativa-r2",
       "title": "First Life Cumulativa R2 - Base Rochosa",
       "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/FirstLife-Cumulativa-R2-Base-Rochosa.zip",
       "sha256": "3dff6b361b159cea271d6b1641f8d444ebdc26ecd014dd071527b7bf616a62a4",
       "launcher": "FirstLife-R2/JOGAR-Ciclo.cmd",
       "modified_at": "2026-12-18T10:00:00-03:00",
-      "group": "recent"
+      "group": "history"
     },
     {
       "id": "first-life-cumulativa-r1",
