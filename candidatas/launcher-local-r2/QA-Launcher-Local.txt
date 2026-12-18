@@ -1,0 +1,5 @@
+PREPARE_PASS local-cumulativa-r2
+PREPARE_PASS local-cumulativa-r1
+PREPARE_PASS local-ciclo-vivo
+PREPARE_PASS local-arte-v1
+R2_GAME_EXIT=0

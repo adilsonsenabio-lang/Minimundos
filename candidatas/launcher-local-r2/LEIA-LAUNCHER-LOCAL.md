@@ -1,0 +1,3 @@
+# Launcher local do MiniMundos
+Abra o atalho MiniMundos - Launcher na Área de Trabalho. Em Candidatas First Life, Recentes mostra a cumulativa mais nova. Histórico preserva R1, Ciclo Vivo e Arte V1. Buscar no GitHub acrescenta as já publicadas sem substituir as locais. A versão diária tem o mesmo manifesto original.
+Para entregar uma atualização nova: parta da cumulativa mais recente, preserve a anterior no Histórico, valide o ZIP e o CMD, registre horário real e SHA no catálogo local, compile e teste antes de apontar o atalho. Pacotes locais devem ficar junto do Launcher em biblioteca-local. Não publicar no GitHub sem autorização do Adilson.

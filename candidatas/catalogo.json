@@ -2,6 +2,42 @@
   "schema": 1,
   "candidates": [
     {
+      "id": "first-life-cumulativa-r2",
+      "title": "First Life Cumulativa R2 - Base Rochosa",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/FirstLife-Cumulativa-R2-Base-Rochosa.zip",
+      "sha256": "3dff6b361b159cea271d6b1641f8d444ebdc26ecd014dd071527b7bf616a62a4",
+      "launcher": "FirstLife-R2/JOGAR-Ciclo.cmd",
+      "modified_at": "2026-12-18T10:00:00-03:00",
+      "group": "recent"
+    },
+    {
+      "id": "first-life-cumulativa-r1",
+      "title": "First Life Cumulativa R1 - Sino animado",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/FirstLife-Cumulativa-R1.zip",
+      "sha256": "3baefefc51533629dde4638a2764f9f96d197a89f4693560ec590050eaa75e01",
+      "launcher": "FirstLife-R1/JOGAR-Ciclo.cmd",
+      "modified_at": "2026-12-18T09:40:00-03:00",
+      "group": "history"
+    },
+    {
+      "id": "first-life-ciclo-vivo",
+      "title": "First Life Ciclo Vivo - Percepcao",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/FirstLife-Ciclo-P0-P1.zip",
+      "sha256": "d16890d6f3b0f1031efac2c0076b83b4572d4d967de085fc4e4ac12429a002ee",
+      "launcher": "FirstLife-Ciclo-P0-P1/JOGAR-Ciclo.cmd",
+      "modified_at": "2026-12-18T09:23:54-03:00",
+      "group": "history"
+    },
+    {
+      "id": "first-life-arte-v1",
+      "title": "First Life Arte V1",
+      "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/First-Life-V1.zip",
+      "sha256": "20e55f13bd89603117228ba11395e64c4374c2bb998e4501baae70642ff05fbe",
+      "launcher": "First-Life-V1/JOGAR-Ilha-Viva.cmd",
+      "modified_at": "2026-12-18T08:46:53-03:00",
+      "group": "history"
+    },
+    {
       "id": "first-life-agua-viva-p1",
       "title": "First Life: Água Viva P1",
       "zip_url": "https://github.com/adilsonsenabio-lang/Minimundos/releases/download/first-life-candidatas-2026-12-17/MiniMundos-Agua-Viva-P1-Win64.zip",

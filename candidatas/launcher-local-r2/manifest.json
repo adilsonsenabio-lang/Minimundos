@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "revision": 6,
+  "game": "minimundos",
+  "approved": {
+    "label": "M0 · Fundação",
+    "ref": "refs/heads/main",
+    "sha": "8c7372e948f4945fef9c3c011e421dbcd6cf9fec"
+  },
+  "candidate": {
+    "label": "MiniLife AI · Companhia, argola e flores (PR #82)",
+    "ref": "refs/pull/82/head",
+    "sha": "990ca4a185f9d65a45c223f9f2d33daf78599a16"
+  },
+  "sandbox": {
+    "label": "MiniLife AI · Jardim das Descobertas (PR #24)",
+    "ref": "refs/pull/24/head",
+    "project": "prototype/minilife_ai",
+    "sha": "851a71da164dadca5222a61f8c05870c480614a6"
+  }
+}
